@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เรียนรู้ระบบคัดแยกชิ้นงาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: ครูพี่เลี้ยงที่อธิบายชัด ทีละขั้น สำหรับนักเรียนอาชีวะเรียนด้วยตนเอง
+   IDEA: กระดาษแบบวงจรบนโต๊ะห้องปฏิบัติการ พื้นขาวเส้นตารางจาง ๆ อุปกรณ์จริงเป็นจุดสี
+   PICTURE: ภาพสถานีคัดแยกชิ้นงาน สายพาน เซนเซอร์ กระบอกสูบ 3 ตัว และถาด 3 ชนิด
+   COLOUR and TYPE: พื้นขาวสว่าง, เหลืองความปลอดภัยเป็นจุดเน้น, เขียวไฟ RUN, แดง STOP / IBM Plex Sans Thai + Plex Mono
+   LAYOUT: ล็อกอิน → หน้าแรกเมนูหน่วย 1–5 + แบบทดสอบ → หน้าใบความรู้ แบบฝึกหัด แบบทดสอบจับเวลา */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef1);--mute:light-dark(#555d66,#a9b0b8);
+--panel:light-dark(#f4f5f6,#1b1f24);--card:light-dark(#ffffff,#181c21);--line:light-dark(#dde0e3,#333a42);--grid:light-dark(#eef0f2,#1a1e23);
+--yel:#f5c000;--yelsoft:light-dark(#fff4c7,#2c2610);--dev:light-dark(#9a6400,#f5c000);
+--on:light-dark(#15a046,#3ee06d);--onsoft:light-dark(rgba(21,160,70,.14),rgba(62,224,109,.2));
+--red:#d62828;--redsoft:light-dark(#fde8e8,#3a1717);--accent:light-dark(#b3261e,#ff6b5e);--shadow:light-dark(0 6px 24px rgba(22,25,29,.08),0 6px 24px rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+body.locked{overflow:hidden}
+[hidden]{display:none!important}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5.4vw,52px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+p{margin:0 0 1em;max-width:70ch}
+.mono{font-family:"IBM Plex Mono",monospace;font-weight:600}
+code{font-family:"IBM Plex Mono",monospace;font-weight:600;background:var(--yelsoft);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+button{font-family:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.t-ink{fill:var(--ink)}.t-mute{fill:var(--mute)}.t-dev{fill:var(--dev)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--yel);border-color:var(--yel);color:#16191d;font-weight:700}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{display:flex;gap:4px;align-items:center;padding:8px max(5vw,16px);overflow-x:auto}
+.topin a{flex:none;padding:8px 12px;border-radius:8px;font-size:15px;text-decoration:none;white-space:nowrap}
+.topin a.cur{background:var(--yel);color:#16191d;font-weight:700}
+.brand{font-weight:700;margin-right:8px;padding-left:0!important;display:flex;align-items:center;gap:8px}
+.logo{width:28px;height:28px;border-radius:7px;background:repeating-linear-gradient(-45deg,#16191d 0 5px,var(--yel) 5px 10px);flex:none}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;padding-left:10px}
+.who[hidden]{display:none}.who b{font-size:15px;white-space:nowrap}.who small{color:var(--mute);font-size:13px;white-space:nowrap}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--yel);color:#16191d;display:grid;place-items:center;font-weight:700;flex:none}
+.out{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;min-height:36px;white-space:nowrap}
+.sub{display:flex;gap:6px;align-items:center;padding:8px max(5vw,16px);border-top:1px solid var(--line);overflow-x:auto}
+.sub[hidden]{display:none}
+.sub span{flex:none;font-size:14px;color:var(--mute);margin-right:4px}
+.sub a{flex:none;min-width:44px;min-height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:700;font-size:15px;padding:0 10px}
+.sub a.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sub .swap{margin-left:auto;font-weight:500;white-space:nowrap}
+.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--on)}
+.page[hidden]{display:none}
+/* hero */
+.hero{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-weight:700;font-size:15px;background:var(--yelsoft);border:1px solid var(--yel);padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.greet{font-size:17px;margin:0 0 4px;color:var(--mute)}
+.lead{font-size:19px;color:var(--mute);max-width:56ch}
+.homeart{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.homeart svg{display:block;width:100%;height:auto}
+.herogrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:14px}
+.heroart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.heroart svg{width:100%;height:auto;display:block}
+.obj{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.obj h3{margin-bottom:8px}.obj ol{margin:0;padding-left:1.2em}.obj li{margin:4px 0}
+/* home units */
+.units{display:grid;gap:12px;margin-top:8px}
+.unit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.unit .n{width:52px;height:52px;border-radius:12px;background:var(--yel);color:#16191d;display:grid;place-items:center;font-size:24px;font-weight:700}
+.unit.soon .n{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.unit h3{margin:0 0 2px;font-size:18px}
+.unit p{margin:0;font-size:15px;color:var(--mute)}
+.unit .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.chip.ok{background:var(--onsoft);color:var(--on)}.chip.wait{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.testcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-top:20px;border:2px solid var(--yel);border-radius:16px;padding:clamp(18px,3vw,28px);background:var(--yelsoft)}
+.testcard h2{margin:0 0 4px}.testcard p{margin:0;color:var(--mute)}
+.facts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.facts b{font-size:20px;display:block;line-height:1.2}
+/* content */
+.secnav{display:flex;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+.secnav button{flex:none;font-size:15px;color:var(--ink);padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;min-height:38px}
+section.band{border-bottom:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--yel);color:#16191d;font-weight:700;margin-right:10px;vertical-align:4px;font-size:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-bottom:6px}.card ul{margin:0;padding-left:1.2em}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:14px 0}
+.parts div{border:1px solid var(--line);border-left:4px solid var(--yel);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
+.parts b{display:block;font-size:16px}
+.photo{border:2px dashed var(--line);border-radius:12px;min-height:170px;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px;font-size:15px}
+.vid{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:18px 0;text-decoration:none}
+.vid .play{flex:none;width:60px;height:60px;border-radius:12px;background:var(--red);display:grid;place-items:center}
+.vid.wait .play{background:#b9bfc5}
+.vid small{display:block;color:var(--mute);font-size:14px}
+.vframe{position:relative;aspect-ratio:16/9;margin:18px 0;border-radius:12px;overflow:hidden;background:#000}.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.scan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 6px}
+.scan div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;transition:border-color .3s,background .3s}
+.scan div.on{border-color:var(--on);background:var(--onsoft)}
+.scan b{display:block;font-size:17px}.scan span{font-size:14px;color:var(--mute)}
+.loop{font-size:14px;color:var(--mute);text-align:center}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--panel);font-weight:700}
+.sym svg{display:block;color:var(--ink)}
+.io td:first-child,.io td:nth-child(3){font-family:"IBM Plex Mono",monospace;font-weight:600}
+.term{border-bottom:2px dotted var(--accent);cursor:help;position:relative;font-weight:500}
+.term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);width:min(260px,80vw);background:var(--ink);color:var(--bg);font-size:14px;line-height:1.5;font-weight:400;padding:10px 12px;border-radius:8px;z-index:5}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:s;position:relative;padding:12px 14px 12px 56px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--yel);color:#16191d;display:grid;place-items:center;font-weight:700;font-size:15px}
+.codebox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.codebox pre{margin:0;font:600 15px/1.8 "IBM Plex Mono",monospace}
+.codebox .c{color:var(--mute);font-weight:500}
+.copy{position:absolute;top:10px;right:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.callout{background:var(--yelsoft);border-left:4px solid var(--yel);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:16px}
+.next{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.topics{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.topics li{border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:0 10px 10px 0;padding:10px 14px}
+/* quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;background:var(--card)}
+.q h3{font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px;cursor:pointer;min-height:44px;display:flex;gap:10px;align-items:flex-start}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.sel{border-color:var(--ink);background:var(--panel)}.opt.sel .k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt.right{border-color:var(--on);background:var(--onsoft)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.exp{margin-top:10px;font-size:15px;display:none}.q.done .exp{display:block}
+.score{font-size:18px;font-weight:700;margin-top:10px}
+.last{font-size:15px;color:var(--mute)}
+/* worksheet */
+.ws{border:2px solid var(--yel);border-radius:16px;padding:clamp(16px,3vw,28px);margin-top:24px}
+.form{display:grid;gap:12px;margin-top:16px}
+.form label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+input,textarea{font:16px "IBM Plex Sans Thai",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+input[readonly]{background:var(--panel)}
+.form .later{opacity:.55}
+.note{font-size:14px;color:var(--mute)}
+/* test */
+.rules{display:grid;gap:8px;padding-left:1.2em;margin:12px 0 20px}
+.timer{position:sticky;top:var(--toph,58px);z-index:15;display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+.clock{font:600 clamp(26px,4vw,34px)/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.warn .clock{color:var(--red)}
+.timer.warn{border-color:var(--red)}
+.tbar{flex:1 1 160px;height:8px;background:var(--panel);border-radius:99px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--on);transition:width .25s linear}
+.timer.warn .tbar i{background:var(--red)}
+.cnt{font-size:15px;color:var(--mute);white-space:nowrap}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.dots a{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.dots a.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-radius:16px;padding:clamp(18px,3vw,28px);border:2px solid var(--on);background:var(--onsoft);margin-bottom:18px}
+.result.fail{border-color:var(--red);background:var(--redsoft)}
+.big{font:700 clamp(40px,7vw,64px)/1 "IBM Plex Sans Thai",sans-serif}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
+.modal[hidden]{display:none}
+.mbox{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(22,25,29,.2)}
+.mbox .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+/* login */
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px)}
+.gate[hidden]{display:none}
+.lcard{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(22,25,29,.18);overflow:hidden}
+.lcard .strip{height:8px;background:repeating-linear-gradient(-45deg,#16191d 0 10px,var(--yel) 10px 20px)}
+.lin{padding:24px clamp(18px,4vw,28px) 26px;display:grid;gap:14px}
+.lin h2{font-size:26px;margin:0}
+.lin p{margin:0;color:var(--mute);font-size:15px}
+.lin label{display:grid;gap:4px;font-weight:500;font-size:15px}
+.err{color:var(--accent);font-size:14px;min-height:20px}
+@media(max-width:820px){.herogrid{grid-template-columns:minmax(0,1fr)}.unit{grid-template-columns:auto minmax(0,1fr)}.unit .acts{grid-column:1/-1;justify-content:flex-start}.testcard{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;white-space:normal}.stack td:empty{display:none}.scan{grid-template-columns:minmax(0,1fr)}.who small{display:none}.unit .acts .btn{flex:1}}
+.flow{stroke-dasharray:6 10;animation:fl 1.2s linear infinite}@keyframes fl{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+
+
+/* ---- admin ---- */
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);margin-bottom:12px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.status.ok i{background:var(--on)}.status.loc i{background:#ff9f1a}
+.lockbox{max-width:480px;border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px}
+.savebar{position:sticky;top:var(--toph,58px);z-index:14;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:6px 0 14px;box-shadow:var(--shadow)}
+.savebar .msg{flex:1 1 200px;font-size:15px;color:var(--mute)}
+.savebar.dirty{border-color:var(--yel);background:var(--yelsoft)}.savebar.dirty .msg{color:var(--ink);font-weight:500}
+.atabs{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:18px}
+.atabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 14px;font-size:16px;color:var(--mute);cursor:pointer;min-height:44px}
+.atabs button.cur{color:var(--ink);font-weight:700;border-bottom-color:var(--yel)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.tools select,.tools input{min-height:44px}
+select{font:16px "IBM Plex Sans Thai",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:20px}
+.setgrid label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.setgrid .ck{display:flex;gap:10px;align-items:center;font-weight:500}
+.ck input{width:22px;height:22px;min-height:0;accent-color:#d99a00}
+.qe{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card)}
+.qe.open{border-color:var(--ink)}
+.qe.bad{border-color:var(--red)}
+.qh{display:flex;gap:10px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.qn{flex:none;width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:14px}
+.qt{flex:1 1 220px;font-size:16px}
+.badge{flex:none;font-size:13px;font-weight:700;background:var(--yelsoft);border:1px solid var(--yel);padding:1px 8px;border-radius:99px}
+.qbtns{display:flex;gap:6px;flex:none}
+.ib{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;font-size:14px;padding:0 10px}
+.ib.danger{color:var(--red)}.ib.danger.arm{background:var(--red);color:#fff;border-color:var(--red)}
+.qf{display:grid;gap:10px;padding:4px 14px 16px;border-top:1px solid var(--line)}
+.qf label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.orow{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center}
+.orow input[type=radio]{width:22px;height:22px;min-height:0;accent-color:var(--on)}
+.orow b{width:24px;text-align:center}
+.orow.right input[type=text]{border-color:var(--on);background:var(--onsoft)}
+.hint{font-size:13px;color:var(--mute)}
+.warn{font-size:14px;color:var(--accent)}
+.ucard{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;display:grid;gap:10px}
+.ucard label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.ucard h3{margin:0}
+.rtable td,.rtable th{white-space:nowrap}
+.rtable td.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--mute)}
+textarea.code{font:14px/1.6 "IBM Plex Mono",monospace;width:100%}
+.tlink{color:var(--mute);font-size:14px;text-decoration:underline;justify-self:center;background:none;border:0;cursor:pointer}
+
+
+/* ---- Apps Script additions ---- */
+.loader{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:var(--bg);font-size:17px;color:var(--mute)}
+.loader[hidden]{display:none}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--yel);animation:sp 0.9s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:min(560px,92vw);box-shadow:var(--shadow)}
+.toast[hidden]{display:none}.toast.bad{background:var(--red);color:#fff}
+.blk{margin:14px 0}
+.bh{margin-top:34px;padding-top:6px}
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.listcard{border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:0 12px 12px 0;padding:12px 16px}
+.listcard h3{margin-bottom:6px}.listcard ul{margin:0;padding-left:1.2em}.listcard li{margin:3px 0}
+.diag{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.diag svg{display:block;width:100%;height:auto}
+.unithead{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.wsq label{display:grid;gap:6px;font-weight:500;font-size:16px}
+.wsq textarea{width:100%;min-height:90px}
+.preview{max-width:240px;border-radius:8px;border:1px solid var(--line);margin-top:6px;display:block}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.pill.ok{background:var(--onsoft);color:var(--on);border-color:transparent;font-weight:700}
+.pill.bad{background:var(--redsoft);color:var(--red);border-color:transparent;font-weight:700}
+.mbox.wide{width:min(860px,100%);max-height:88vh;overflow:auto}
+.blkedit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--card);display:grid;gap:8px}
+.blkedit .row1{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.blkedit textarea{width:100%;min-height:70px}
+.blkedit img{max-width:200px;border-radius:8px;border:1px solid var(--line)}
+.fieldrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+@media print{
+  .top,.sub,.secnav,.savebar,.atabs,.tools,.noprint,footer,.btn,.ib{display:none!important}
+  body{font-size:12pt}.band{padding:0}.page{display:block}
+  table{font-size:10pt}th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-only{display:block!important}
+}
+.print-only{display:none}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
+
+</head>
+<body class="locked">
+
+<div class="loader" id="loader"><div style="text-align:center"><div class="spin"></div>กำลังโหลดบทเรียน…</div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<div class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="lt">
+  <form class="lcard" id="loginForm" novalidate>
+    <div class="strip"></div>
+    <div class="lin">
+      <div class="tag" style="justify-self:start;margin:0">เรียนรู้ระบบคัดแยกชิ้นงาน</div>
+      <h2 id="lt">เข้าสู่บทเรียน</h2>
+      <p>กรอกชื่อและเลขประจำตัวนักเรียน ข้อมูลนี้ใช้บันทึกผลการเรียน แบบฝึกหัด ใบงาน และแบบทดสอบ</p>
+      <label>ชื่อ-นามสกุล<input id="inName" autocomplete="name" placeholder="เช่น สมชาย ใจดี"></label>
+      <label>เลขประจำตัวนักเรียน<input id="inId" inputmode="numeric" autocomplete="off" placeholder="เช่น 66201010001"></label>
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn pri" type="submit" id="loginBtn" style="font-size:17px;min-height:48px">เข้าสู่บทเรียน</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="mbox"><h3 id="mt">ส่งคำตอบ?</h3><p id="mtext" style="margin:0"></p>
+  <div class="acts"><button class="btn" id="mNo">กลับไปทำต่อ</button><button class="btn pri" id="mYes">ส่งคำตอบ</button></div></div>
+</div>
+
+<nav class="top" id="top" aria-label="เมนูหลัก">
+  <div class="topin">
+    <a class="brand" href="#home" target="_self"><span class="logo"></span>เรียนรู้ระบบคัดแยกชิ้นงาน</a>
+    <a href="#home" target="_self" data-nav="home">หน้าแรก</a>
+    <a href="#k1" target="_self" data-nav="k">ใบความรู้</a>
+    <a href="#e1" target="_self" data-nav="e">แบบฝึกหัด</a>
+    <a href="#test" target="_self" data-nav="test">แบบทดสอบ</a>
+    <div class="who" id="who" hidden><span class="avatar" id="av"></span><span><b id="whoName"></b><br><small id="whoId"></small></span><button class="out" id="logout">ออกจากระบบ</button></div>
+  </div>
+  <div class="sub" id="sub" hidden></div>
+  <div class="prog"><i id="prog"></i></div>
+</nav>
+
+<main>
+<div class="page" data-page="home">
+  <header class="hero band"><div class="wrap">
+    <p class="greet" id="greet"></p>
+    <h1>เรียนรู้ระบบคัดแยกชิ้นงาน</h1>
+    <p class="lead" id="lead">การเขียนโปรแกรม PLC ควบคุมระบบคัดแยกชิ้นงานร่วมกับโปรแกรมจำลองการทำงาน GT SoftGOT2000 เรียนด้วยตนเองทีละหน่วย จากสายพานลำเลียงจนถึงการคัดแยกชิ้นงาน 3 ชนิด</p>
+    <div class="homeart" role="img" aria-label="ภาพสถานีคัดแยกชิ้นงาน: สายพานลำเลียงชิ้นงาน 3 ชนิดผ่านเซนเซอร์ แล้วกระบอกสูบ 3 ตัวผลักชิ้นงานลงถาดโลหะ พลาสติกขาว และพลาสติกดำ"><svg viewBox="0 0 900 300">
+        <text x="40" y="34" class="t-mute" font-size="15">ชิ้นงานเข้า →</text>
+        <!-- sensors -->
+        <g><rect x="196" y="58" width="16" height="58" rx="3" fill="#9aa1a8"/><rect x="190" y="104" width="28" height="22" rx="4" fill="#2b3138"/><circle cx="204" cy="132" r="4" fill="#ff9f1a"/>
+        <rect x="248" y="58" width="16" height="58" rx="3" fill="#9aa1a8"/><rect x="242" y="104" width="28" height="22" rx="4" fill="#2b3138"/><circle cx="256" cy="132" r="4" fill="#4a90e2"/>
+        <rect x="300" y="58" width="16" height="58" rx="3" fill="#9aa1a8"/><rect x="294" y="104" width="28" height="22" rx="4" fill="#2b3138"/><circle cx="308" cy="132" r="4" fill="#e2603c"/>
+        <text x="256" y="46" class="t-dev" font-size="15" font-weight="700" text-anchor="middle">เซนเซอร์</text></g>
+        <!-- cylinders -->
+        <g id="cyls"></g>
+        <!-- belt -->
+        <path d="M40 150 H840 A20 20 0 0 1 840 190 H40 A20 20 0 0 1 40 150Z" fill="#2b3138"/>
+        <path class="flow" d="M40 150 H840" stroke="#7d858d" stroke-width="3" fill="none"/>
+        <circle cx="40" cy="170" r="16" fill="#4a525b" stroke="#c9ced3" stroke-width="2"/><circle cx="840" cy="170" r="16" fill="#4a525b" stroke="#c9ced3" stroke-width="2"/>
+        <!-- pieces -->
+        <rect x="80" y="114" width="38" height="36" rx="4" fill="#b9bfc5" stroke="#6b737b" stroke-width="2"/>
+        <rect x="130" y="114" width="38" height="36" rx="4" fill="#ffffff" stroke="#9aa1a8" stroke-width="2"/>
+        <rect x="430" y="114" width="38" height="36" rx="4" fill="#20252b" stroke="#000" stroke-width="2"/>
+        <!-- bins -->
+        <g id="bins"></g>
+        <rect x="380" y="190" width="10" height="40" fill="#c9ced3"/><rect x="760" y="190" width="10" height="40" fill="#c9ced3"/>
+        <text x="870" y="174" class="t-dev" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="end">Y0</text>
+      </svg></div>
+  </div></header>
+  <section class="band"><div class="wrap">
+    <h2>เลือกหน่วยการเรียนรู้</h2>
+    <p>เรียนตามลำดับ อ่านใบความรู้ก่อน แล้วทำแบบฝึกหัดและใบงานของหน่วยนั้น เมื่อเรียนครบทุกหน่วยแล้วจึงทำแบบทดสอบ</p>
+    <div class="units" id="units"></div>
+    <div class="testcard">
+      <div><h2>แบบทดสอบหลังเรียน</h2><p>ครอบคลุมเนื้อหาทั้ง 5 หน่วย ระบบจับเวลาและส่งคำตอบอัตโนมัติเมื่อหมดเวลา</p><div class="facts" id="testFacts"></div></div>
+      <a class="btn pri" href="#test" target="_self" style="font-size:17px">ไปที่แบบทดสอบ</a>
+    </div>
+  </div></section>
+</div>
+
+<div id="dyn"></div>
+
+<div class="page" data-page="test" hidden>
+<section class="band"><div class="wrap">
+  <div class="tag">แบบทดสอบหลังเรียน</div>
+  <h1 style="font-size:clamp(28px,4.6vw,42px)">แบบทดสอบ เรียนรู้ระบบคัดแยกชิ้นงาน</h1>
+  <div id="tIntro">
+    <p>แบบทดสอบครอบคลุมเนื้อหาทั้ง 5 หน่วย อ่านคำชี้แจงก่อนเริ่ม</p>
+    <ul class="rules" id="rules"></ul>
+    <p class="last" id="tLast"></p>
+    <button class="btn pri" id="tStart" style="font-size:17px;min-height:50px;padding:10px 24px">เริ่มทำแบบทดสอบ</button>
+  </div>
+  <div id="tRun" hidden>
+    <div class="timer" id="timer"><span class="clock" id="clock">00:00</span><div class="tbar"><i id="tbar"></i></div><span class="cnt" id="cnt"></span><button class="btn pri" id="tSubmit">ส่งคำตอบ</button></div>
+    <div class="dots" id="dots"></div>
+    <div id="tQs"></div>
+    <button class="btn pri" id="tSubmit2" style="margin-top:12px;font-size:17px">ส่งคำตอบ</button>
+  </div>
+  <div id="tDone" hidden></div>
+</div></section>
+</div>
+</main>
+<footer id="foot">เรียนรู้ระบบคัดแยกชิ้นงาน</footer>
+
+<script src="config.js"></script>
+<template id="d-plc-io"><svg viewBox="0 0 560 330">
+          <defs><linearGradient id="pbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a525b"/><stop offset="1" stop-color="#2f353c"/></linearGradient></defs>
+          <rect x="16" y="80" width="112" height="170" rx="10" fill="#e6e8ea" stroke="#c9ced3" stroke-width="2"/>
+          <circle cx="72" cy="128" r="24" fill="#1fa84a" stroke="#9aa1a8" stroke-width="5"/>
+          <text x="72" y="168" fill="#16191d" font-size="13" font-weight="700" text-anchor="middle">START</text>
+          <circle cx="72" cy="202" r="24" fill="#d62828" stroke="#9aa1a8" stroke-width="5"/>
+          <text x="72" y="242" fill="#16191d" font-size="13" font-weight="700" text-anchor="middle">STOP</text>
+          <text x="72" y="282" class="t-dev" font-size="15" font-weight="700" text-anchor="middle">อินพุต</text>
+          <path class="flow" d="M128 128 H210" stroke="#e0a800" stroke-width="3" fill="none"/>
+          <path class="flow" d="M128 202 H210" stroke="#e0a800" stroke-width="3" fill="none"/>
+          <text x="168" y="120" class="t-ink" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">X0</text>
+          <text x="168" y="194" class="t-ink" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">X1</text>
+          <rect x="210" y="40" width="150" height="250" rx="10" fill="url(#pbg)"/>
+          <rect x="224" y="56" width="122" height="28" rx="4" fill="#1a1e23"/>
+          <g font-family="IBM Plex Mono" font-size="10" fill="#a9b0b8"><text x="230" y="74">IN</text><text x="230" y="276">OUT</text></g>
+          <circle cx="262" cy="70" r="5" fill="#ff9f1a"/><circle cx="280" cy="70" r="5" fill="#4a5158"/><circle cx="298" cy="70" r="5" fill="#4a5158"/><circle cx="316" cy="70" r="5" fill="#4a5158"/><circle cx="334" cy="70" r="5" fill="#4a5158"/>
+          <rect x="236" y="112" width="98" height="98" rx="8" fill="#1a1e23" stroke="#f5c000" stroke-width="2"/>
+          <text x="285" y="158" fill="#f5c000" font-size="22" font-weight="700" text-anchor="middle">PLC</text>
+          <text x="285" y="182" fill="#a9b0b8" font-size="13" text-anchor="middle">CPU + โปรแกรม</text>
+          <rect x="224" y="258" width="122" height="24" rx="4" fill="#1a1e23"/>
+          <circle cx="270" cy="270" r="5" fill="#ff9f1a"/><circle cx="288" cy="270" r="5" fill="#ff9f1a"/><circle cx="306" cy="270" r="5" fill="#4a5158"/><circle cx="324" cy="270" r="5" fill="#4a5158"/>
+          <path class="flow" d="M360 110 H440" stroke="#15a046" stroke-width="3" fill="none"/>
+          <path class="flow" d="M360 220 H418" stroke="#15a046" stroke-width="3" fill="none"/>
+          <text x="398" y="102" class="t-ink" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">Y0</text>
+          <text x="388" y="212" class="t-ink" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">Y1 Y2</text>
+          <circle cx="474" cy="110" r="32" fill="#e6e8ea" stroke="#9aa1a8" stroke-width="3"/>
+          <text x="474" y="118" fill="#16191d" font-size="22" font-weight="700" text-anchor="middle">M</text>
+          <rect x="420" y="160" width="124" height="14" rx="7" fill="#2b3138"/>
+          <rect x="446" y="136" width="24" height="22" rx="3" fill="#f5c000"/><rect x="490" y="140" width="20" height="18" rx="3" fill="#9aa1a8"/>
+          <circle cx="436" cy="236" r="14" fill="#3ee06d" stroke="#9aa1a8" stroke-width="2"/><circle cx="476" cy="236" r="14" fill="#e6e8ea" stroke="#9aa1a8" stroke-width="2"/>
+          <text x="482" y="282" class="t-dev" font-size="15" font-weight="700" text-anchor="middle">เอาต์พุต</text>
+        </svg></template>
+<template id="d-symbols"><table class="stack">
+    <thead><tr><th>สัญลักษณ์</th><th>ชื่อ</th><th>คำสั่ง</th><th>ทำงานอย่างไร</th></tr></thead>
+    <tbody>
+      <tr><td class="sym"><svg width="90" height="36" viewBox="0 0 90 36"><path d="M0 18H36M54 18H90M36 4V32M54 4V32" stroke="currentColor" stroke-width="3" fill="none"/></svg></td><td>หน้าสัมผัสปกติเปิด (NO)</td><td class="mono">LD / AND / OR</td><td>ต่อวงจรเมื่อ Device เป็น ON</td></tr>
+      <tr><td class="sym"><svg width="90" height="36" viewBox="0 0 90 36"><path d="M0 18H36M54 18H90M36 4V32M54 4V32M32 32L58 4" stroke="currentColor" stroke-width="3" fill="none"/></svg></td><td>หน้าสัมผัสปกติปิด (NC)</td><td class="mono">LDI / ANI / ORI</td><td>ต่อวงจรเมื่อ Device เป็น OFF</td></tr>
+      <tr><td class="sym"><svg width="90" height="36" viewBox="0 0 90 36"><path d="M0 18H32M58 18H90M38 4Q26 18 38 32M52 4Q64 18 52 32" stroke="currentColor" stroke-width="3" fill="none"/></svg></td><td>ขดลวดเอาต์พุต (Coil)</td><td class="mono">OUT</td><td>ON เมื่อมีกระแสไหลมาถึง OFF เมื่อไม่มี</td></tr>
+    </tbody>
+  </table></template>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const thDate=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})};
+const KEYS='กขคง';
+const API=(window.PLC_CONFIG&&window.PLC_CONFIG.API_URL)||'';
+const API_OK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(API);
+async function api(fn,...args){
+  if(!API_OK)throw new Error('ยังไม่ได้ใส่ลิงก์ Apps Script ในไฟล์ config.js');
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+  let r;
+  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),signal:ctl.signal,redirect:'follow'})}
+  catch(e){throw new Error(e.name==='AbortError'?'เซิร์ฟเวอร์ตอบช้าเกินไป ลองใหม่อีกครั้ง':'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต')}
+  finally{clearTimeout(tm)}
+  let j;try{j=await r.json()}catch(e){throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (ตรวจสอบว่า Deploy แบบ "ทุกคน" และลิงก์ใน config.js ถูกต้อง)')}
+  if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');
+  return j.data;
+}
+let toastT;
+function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,bad?6000:3500)}
+
+let P=null,user=store.get('plc-user'),ST=null,run=null,offset=0;
+
+/* ================= content blocks ================= */
+const ytId=s=>{s=String(s||'').trim();if(/^[\w-]{11}$/.test(s))return s;const m=s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:''};
+const imgSrc=s=>{s=String(s||'').trim();if(/^https:\/\//.test(s)){const m=s.match(/\/d\/([\w-]{20,})/)||s.match(/[?&]id=([\w-]{20,})/);return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1600`:s}return /^[\w-]{20,}$/.test(s)?`https://drive.google.com/thumbnail?id=${s}&sz=w1600`:''};
+function diagram(key,cap){
+  if(key==='plc-io')return `<div class="diag" role="img" aria-label="${esc(cap)}">${$('d-plc-io').innerHTML}</div>`;
+  if(key==='symbols')return (cap?`<h3>${esc(cap)}</h3>`:'')+$('d-symbols').innerHTML;
+  if(key==='scan')return `<div class="scan" data-scan><div><b>1. อ่านอินพุต</b><span>ตรวจว่าปุ่มหรือเซนเซอร์ตัวไหนทำงาน แล้วเก็บสถานะ X ไว้</span></div><div><b>2. ประมวลผลโปรแกรม</b><span>ทำงานตาม Ladder ทีละบรรทัด จากบนลงล่าง ซ้ายไปขวา</span></div><div><b>3. ส่งค่าเอาต์พุต</b><span>อัปเดตสถานะ Y ไปยังมอเตอร์และหลอดไฟ</span></div></div><div class="loop">↻ เมื่อจบขั้นที่ 3 จะกลับไปเริ่มขั้นที่ 1 ใหม่ทันที วนซ้ำตลอดเวลาที่ PLC อยู่ในโหมด RUN</div>`;
+  if(key==='sorting')return `<div class="diag">${sortingSvg()}</div>`;
+  return '';
+}
+function block(b,num){
+  const c=b.content,x=b.extra;
+  switch(b.type){
+    case 'heading':return `<h2 class="bh" id="h${b.u}-${num}"><span class="num">${num}</span>${esc(c)}</h2>`;
+    case 'text':return `<p class="blk">${md(c).replace(/\n/g,'<br>')}</p>`;
+    case 'list':return `<div class="listcard blk">${x?`<h3>${esc(x)}</h3>`:''}<ul>${c.split('\n').filter(s=>s.trim()).map(s=>`<li>${md(s)}</li>`).join('')}</ul></div>`;
+    case 'steps':return `${x?`<h3>${esc(x)}</h3>`:''}<ol class="steps">${c.split('\n').filter(s=>s.trim()).map(s=>`<li>${md(s)}</li>`).join('')}</ol>`;
+    case 'callout':return `<div class="callout">${x?`<b>${esc(x)}:</b> `:''}${md(c)}</div>`;
+    case 'code':return `${x?`<h3>${esc(x)}</h3>`:''}<div class="codebox"><button class="copy" data-copy>คัดลอก</button><pre>${esc(c)}</pre></div>`;
+    case 'table':{const r=c.split('\n').filter(s=>s.trim()).map(s=>s.split('|').map(t=>t.trim()));if(!r.length)return'';
+      return `${x?`<h3>${esc(x)}</h3>`:''}<div class="scroll"><table class="stack"><thead><tr>${r[0].map(t=>`<th>${md(t)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(row=>`<tr>${r[0].map((_,i)=>`<td>${md(row[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+    case 'image':{const src=imgSrc(c);return src?`<figure><img src="${esc(src)}" alt="${esc(x)}" loading="lazy">${x?`<figcaption>${esc(x)}</figcaption>`:''}</figure>`:`<div class="photo blk">${esc(x||'รูปภาพ')}<br>(ครูเพิ่มรูปได้จากหน้าหลังบ้าน)</div>`}
+    case 'video':{const id=ytId(c);const play='<svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg>';
+      return id?`${x?`<h3 style="margin-top:18px">${esc(x)}</h3>`:''}<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(x||'วิดีโอ')}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
+        :`<div class="vid wait"><span class="play">${play}</span><span><b>${esc(x||'คลิปวิดีโอ')}</b><small>คลิปกำลังจัดทำ</small></span></div>`}
+    case 'diagram':return diagram(c.trim(),x);
+  }
+  return '';
+}
+function sortingSvg(){
+  const cyl=[420,560,700].map((x,i)=>`<rect x="${x-26}" y="40" width="52" height="58" rx="6" fill="#c9ced3" stroke="#9aa1a8" stroke-width="2"/><rect x="${x-5}" y="98" width="10" height="${i===1?30:14}" fill="#7d858d"/><rect x="${x-18}" y="${i===1?126:110}" width="36" height="8" rx="2" fill="#4a525b"/><text x="${x}" y="30" class="t-dev" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">Y${i+1}</text>`).join('');
+  const bins=[['โลหะ','#b9bfc5',420],['พลาสติกขาว','#ffffff',560],['พลาสติกดำ','#20252b',700]].map(([n,c,x])=>`<path d="M${x-44} 214 L${x+44} 214 L${x+36} 270 L${x-36} 270Z" fill="var(--panel)" stroke="#9aa1a8" stroke-width="2"/><rect x="${x-12}" y="236" width="24" height="22" rx="3" fill="${c}" stroke="#6b737b" stroke-width="1.5"/><text x="${x}" y="292" class="t-ink" font-size="15" font-weight="700" text-anchor="middle">${n}</text>`).join('');
+  return {cyl,bins};
+}
+
+/* ================= build pages ================= */
+function buildPages(){
+  const pages=[];
+  P.units.forEach(u=>{
+    const blocks=P.content.filter(b=>b.u===u.n);
+    let hn=0;const heads=[];
+    const body=blocks.map(b=>{if(b.type==='heading'){hn++;heads.push([hn,b.content]);return block(b,hn)}return block(b)}).join('');
+    pages.push(`<div class="page" data-page="k${u.n}" hidden>
+     <header class="unithead band"><div class="wrap"><div class="tag">หน่วยที่ ${u.n} · ใบความรู้</div><h1 style="font-size:clamp(28px,4.6vw,44px)">${esc(u.title)}</h1><p class="lead">${esc(u.desc)}${u.minutes?` · เวลาเรียนโดยประมาณ ${u.minutes} นาที`:''}</p></div></header>
+     ${heads.length?`<nav class="secnav scroll" aria-label="หัวข้อ">${heads.map(([n,t])=>`<button data-go="h${u.n}-${n}">${n} ${esc(t)}</button>`).join('')}</nav>`:''}
+     <section class="band"><div class="wrap">${body||'<div class="callout"><b>กำลังจัดทำ</b> เนื้อหาของหน่วยนี้จะเปิดให้เรียนเร็ว ๆ นี้</div>'}
+     <div class="next" style="margin-top:28px"><a class="btn" href="#home" target="_self">← หน้าแรก</a><a class="btn pri" href="#e${u.n}" target="_self">ทำแบบฝึกหัดหน่วยที่ ${u.n} →</a></div></div></section></div>`);
+    const ex=P.exercises.filter(q=>q.u===u.n),ws=P.wsq.filter(q=>q.u===u.n);
+    const steps=ws.filter(q=>q.type==='step'),qs=ws.filter(q=>q.type!=='step');
+    pages.push(`<div class="page" data-page="e${u.n}" hidden><section class="band"><div class="wrap">
+     <div class="tag">หน่วยที่ ${u.n} · แบบฝึกหัดและใบงาน</div><h1 style="font-size:clamp(28px,4.6vw,42px)">${esc(u.title)}</h1>
+     ${ex.length?`<h2 style="margin-top:16px">ตอนที่ 1 แบบฝึกหัด</h2><p>ตอบคำถามแล้วดูเฉลยได้ทันที ทำซ้ำได้ไม่จำกัด</p><p class="last" data-last="${u.n}"></p><div data-quiz="${u.n}"></div><div class="score" data-score="${u.n}"></div><button class="btn" data-qreset="${u.n}" style="margin-top:10px">เริ่มทำใหม่</button>`:''}
+     ${ws.length?`<div class="ws"><h2>${ex.length?'ตอนที่ 2 ':''}ใบงานหน่วยที่ ${u.n}</h2>${steps.length?`<h3>ขั้นตอนการปฏิบัติ</h3><ol class="steps">${steps.map(s=>`<li>${md(s.text)}</li>`).join('')}</ol>`:''}
+       ${qs.length?`<form class="form wsq" data-wsform="${u.n}" novalidate><h3>ตอบคำถามและส่งผลงาน</h3>${qs.map((q,i)=>q.type==='image'?`<label>${i+1}. ${md(q.text)}<input type="file" accept="image/*" data-q="${i}" data-text="${esc(q.text)}"><img class="preview" hidden alt="ตัวอย่างรูปที่เลือก"></label>`:`<label>${i+1}. ${md(q.text)}<textarea rows="3" data-q="${i}" data-text="${esc(q.text)}"></textarea></label>`).join('')}
+       <button class="btn pri" type="submit">ส่งใบงาน</button><p class="note" data-wsmsg="${u.n}"></p></form>`:''}</div>`:''}
+     ${!ex.length&&!ws.length?'<div class="callout"><b>กำลังจัดทำ</b> แบบฝึกหัดและใบงานของหน่วยนี้จะเปิดเร็ว ๆ นี้</div>':''}
+     <div class="next" style="margin-top:28px"><a class="btn" href="#k${u.n}" target="_self">← ใบความรู้หน่วยที่ ${u.n}</a>${u.n<P.units.length?`<a class="btn pri" href="#k${u.n+1}" target="_self">ไปหน่วยที่ ${u.n+1} →</a>`:'<a class="btn pri" href="#test" target="_self">ไปแบบทดสอบ →</a>'}</div>
+    </div></section></div>`);
+  });
+  $('dyn').innerHTML=pages.join('');
+  P.units.forEach(u=>{if(P.exercises.some(q=>q.u===u.n))renderQuiz(u.n)});
+  const s=sortingSvg();const hs=document.querySelector('.homeart svg');
+  if(hs){hs.querySelector('#cyls').innerHTML=s.cyl;hs.querySelector('#bins').innerHTML=s.bins}
+  $('foot').textContent=[P.settings.courseName,P.settings.schoolName].filter(Boolean).join(' · ')||'เรียนรู้ระบบคัดแยกชิ้นงาน';
+}
+function renderHome(){
+  $('units').innerHTML=P.units.map(u=>{
+    const e=ST&&ST.ex[u.n],w=ST&&ST.ws[u.n];
+    return `<div class="unit${u.open?'':' soon'}"><span class="n">${u.n}</span><div><h3>${esc(u.title)}${u.open?'<span class="chip ok">พร้อมเรียน</span>':'<span class="chip wait">กำลังจัดทำ</span>'}</h3><p>${esc(u.desc)}${e?` · แบบฝึกหัด ${e.got}/${e.n}`:''}${w?' · ส่งใบงานแล้ว':''}</p></div>
+    <div class="acts"><a class="btn${u.open?' pri':''}" href="#k${u.n}" target="_self">ใบความรู้</a><a class="btn" href="#e${u.n}" target="_self">แบบฝึกหัด / ใบงาน</a></div></div>`}).join('');
+  const t=ST&&ST.test,s=P.settings;
+  $('testFacts').innerHTML=`<span><b>${s.testCount} ข้อ</b>ปรนัย 4 ตัวเลือก</span><span><b>${s.testMinutes} นาที</b>จับเวลา</span><span><b>${s.passPercent}%</b>เกณฑ์ผ่าน</span>`+(t?`<span><b>${t.score}/${t.n}</b>ผลล่าสุดของคุณ</span>`:'');
+}
+
+/* ================= login ================= */
+function applyUser(){
+  if(!user){$('who').hidden=true;$('greet').textContent='';ST=null}
+  else{$('who').hidden=false;$('av').textContent=user.name.charAt(0);$('whoName').textContent=user.name;$('whoId').textContent='เลขประจำตัว '+user.sid;$('greet').textContent='สวัสดี '+user.name.split(' ')[0]+' เลือกหน่วยที่ต้องการเรียนได้เลย'}
+  gate();renderHome();showLasts();renderTestIntro();
+}
+function gate(){const show=!user;$('gate').hidden=!show;document.body.classList.toggle('locked',show);if(show)setTimeout(()=>$('inName').focus(),50)}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('loginBtn'),err=$('err');
+  const name=$('inName').value.trim().replace(/\s+/g,' '),sid=$('inId').value.trim();
+  if(!/^\d{4,13}$/.test(sid)){err.textContent='เลขประจำตัวนักเรียนต้องเป็นตัวเลข 4–13 หลัก';return}
+  btn.disabled=true;btn.textContent='กำลังตรวจสอบ…';err.textContent='';
+  try{const r=await api('login',sid,name);user={sid:r.sid,name:r.name,room:r.room};ST=r.status;store.set('plc-user',user);applyUser();checkActive()}
+  catch(x){err.textContent=x.message}
+  btn.disabled=false;btn.textContent='เข้าสู่บทเรียน';
+});
+$('logout').addEventListener('click',()=>{store.del('plc-user');user=null;run=null;$('inName').value='';$('inId').value='';applyUser();location.hash='home'});
+
+/* ================= router ================= */
+function route(scroll=true){
+  let h=location.hash.slice(1)||'home';
+  if(!document.querySelector(`.page[data-page="${h}"]`))h='home';
+  document.querySelectorAll('.page').forEach(p=>p.hidden=p.dataset.page!==h);
+  const t=h[0],n=+h.slice(1);
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('cur',a.dataset.nav===(h==='home'||h==='test'?h:t)));
+  const sub=$('sub');
+  if((t==='k'||t==='e')&&n){sub.hidden=false;sub.innerHTML=`<span>${t==='k'?'ใบความรู้':'แบบฝึกหัด'} หน่วยที่</span>`+P.units.map(u=>`<a href="#${t}${u.n}" target="_self" class="${u.n===n?'cur':''}">${u.n}</a>`).join('')+`<a class="swap" target="_self" href="#${t==='k'?'e':'k'}${n}">${t==='k'?'ไปแบบฝึกหัดหน่วยนี้ →':'← กลับไปใบความรู้หน่วยนี้'}</a>`}
+  else sub.hidden=true;
+  document.documentElement.style.setProperty('--toph',$('top').offsetHeight+'px');
+  if(h==='home')renderHome();
+  if(h==='test')testView();
+  if(scroll){scrollTo(0,0);onScroll()}
+}
+addEventListener('hashchange',()=>route());
+document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-go]');if(g){document.getElementById(g.dataset.go)?.scrollIntoView({behavior:'smooth'});return}
+  const cp=e.target.closest('[data-copy]');if(cp){try{await navigator.clipboard.writeText(cp.nextElementSibling.textContent);cp.textContent='คัดลอกแล้ว'}catch(x){cp.textContent='คัดลอกไม่ได้'}setTimeout(()=>cp.textContent='คัดลอก',1600)}
+});
+function onScroll(){const h=document.documentElement;$('prog').style.width=(h.scrollTop/((h.scrollHeight-h.clientHeight)||1)*100).toFixed(1)+'%'}
+addEventListener('scroll',onScroll,{passive:true});
+let sc=0;setInterval(()=>{document.querySelectorAll('[data-scan]').forEach(g=>[...g.children].forEach((d,i)=>d.classList.toggle('on',i===sc)));sc=(sc+1)%3},1100);
+
+/* ================= exercises ================= */
+const QZ={};
+const exOf=n=>P.exercises.filter(q=>q.u===n);
+function renderQuiz(n){
+  const box=document.querySelector(`[data-quiz="${n}"]`);if(!box)return;
+  QZ[n]={got:0,done:0};const s=document.querySelector(`[data-score="${n}"]`);if(s)s.textContent='';
+  box.innerHTML=exOf(n).map((x,i)=>`<div class="q" data-i="${i}"><h3>${i+1}. ${md(x.q)}</h3><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${KEYS[j]}</span><span>${md(o)}</span></button>`).join('')}</div><div class="exp"></div></div>`).join('');
+}
+function showLasts(){document.querySelectorAll('[data-last]').forEach(el=>{const r=ST&&ST.ex[el.dataset.last];el.textContent=r?`ผลครั้งล่าสุดของคุณ: ${r.got}/${r.n} ข้อ`:''});
+  document.querySelectorAll('[data-wsmsg]').forEach(el=>{const w=ST&&ST.ws[el.dataset.wsmsg];el.textContent=w?`ส่งใบงานล่าสุดเมื่อ ${thDate(w.at)}${w.score?` · คะแนน ${w.score}`:''}${w.comment?` · ความเห็นครู: ${w.comment}`:''} (ส่งใหม่ได้ ครูจะดูฉบับล่าสุด)`:''})}
+$('dyn').addEventListener('click',e=>{
+  const rs=e.target.closest('[data-qreset]');if(rs){renderQuiz(+rs.dataset.qreset);return}
+  const b=e.target.closest('.opt');if(!b)return;const box=b.closest('[data-quiz]');if(!box)return;
+  const n=+box.dataset.quiz,q=b.closest('.q');if(q.classList.contains('done'))return;
+  const items=exOf(n),x=items[+q.dataset.i],ok=+b.dataset.j===x.a,st=QZ[n];
+  q.classList.add('done');q.querySelectorAll('.opt').forEach((o,k)=>{o.disabled=true;if(k===x.a)o.classList.add('right')});
+  if(!ok)b.classList.add('wrong');
+  q.querySelector('.exp').innerHTML=`<b>${ok?'ถูกต้อง':'ยังไม่ถูก'}</b> ${md(x.e)}`;
+  st.done++;if(ok)st.got++;
+  if(st.done===items.length){
+    document.querySelector(`[data-score="${n}"]`).textContent=`ได้ ${st.got} จาก ${items.length} ข้อ `+(st.got/items.length>=.8?'· เยี่ยมมาก':'· ลองทบทวนใบความรู้หัวข้อที่ตอบผิด แล้วกดเริ่มทำใหม่');
+    if(user){ST.ex[n]={got:st.got,n:items.length,at:new Date().toISOString()};showLasts();api('submitExercise',user.sid,user.name,n,st.got,items.length).catch(()=>toast('บันทึกคะแนนแบบฝึกหัดไม่สำเร็จ',true))}
+  }
+});
+
+/* ================= worksheets ================= */
+function toJpeg(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85).split(',')[1])};img.onerror=()=>rej(new Error('อ่านไฟล์รูปไม่ได้'));img.src=url})}
+$('dyn').addEventListener('change',e=>{const f=e.target;if(f.type!=='file'||!f.files[0])return;const pv=f.nextElementSibling;if(pv){pv.src=URL.createObjectURL(f.files[0]);pv.hidden=false}});
+$('dyn').addEventListener('submit',async e=>{
+  const form=e.target.closest('[data-wsform]');if(!form)return;e.preventDefault();
+  if(!user){gate();return}
+  const n=+form.dataset.wsform,btn=form.querySelector('button[type=submit]'),msg=form.querySelector('[data-wsmsg]');
+  const answers=[],files=[];
+  try{
+    for(const el of form.querySelectorAll('[data-q]')){
+      if(el.type==='file'){if(el.files[0]){files.push({mime:'image/jpeg',data:await toJpeg(el.files[0])});answers.push({q:el.dataset.text,text:'(แนบรูปภาพ)'})}else answers.push({q:el.dataset.text,text:'(ไม่ได้แนบรูป)'})}
+      else answers.push({q:el.dataset.text,text:el.value.trim()});
+    }
+    if(answers.every(a=>!a.text||a.text.startsWith('(ไม่ได้'))){msg.textContent='กรุณาตอบอย่างน้อย 1 ข้อก่อนส่ง';return}
+    btn.disabled=true;btn.textContent='กำลังส่ง…';msg.textContent='';
+    const r=await api('submitWorksheet',user.sid,user.name,n,answers,files);
+    ST.ws[n]={at:r.at,score:'',comment:''};showLasts();toast('ส่งใบงานเรียบร้อย');renderHome();
+  }catch(x){msg.textContent='ส่งไม่สำเร็จ: '+x.message}
+  btn.disabled=false;btn.textContent='ส่งใบงาน';
+});
+
+/* ================= timed test ================= */
+function renderTestIntro(){
+  const s=P.settings;
+  $('rules').innerHTML=[`ข้อสอบปรนัย ${s.testCount} ข้อ ข้อละ 1 คะแนน เลือกคำตอบที่ถูกที่สุดเพียงข้อเดียว`,`เวลาทำ ${s.testMinutes} นาที เวลาเริ่มนับทันทีที่กด "เริ่มทำแบบทดสอบ" และนับต่อแม้ปิดหน้าหรือออกไปหน้าอื่น`,'เมื่อหมดเวลา ระบบจะส่งคำตอบให้อัตโนมัติ ข้อที่ยังไม่ตอบนับเป็น 0 คะแนน',`เกณฑ์ผ่าน ${s.passPercent}% ขึ้นไป`+(s.allowRetake?' · ทำซ้ำได้':' · ทำได้ครั้งเดียว'),'เปลี่ยนคำตอบได้จนกว่าจะกดส่ง'].map(x=>`<li>${esc(x)}</li>`).join('');
+  const t=ST&&ST.test;
+  $('tLast').textContent=t?`ผลครั้งล่าสุด: ${t.score}/${t.n} คะแนน (${t.pct}%) ${t.pass?'ผ่าน':'ไม่ผ่าน'} · ใช้เวลา ${fmt(t.used*1000)} นาที`:'';
+  $('tStart').hidden=!!(t&&!s.allowRetake)||!s.testCount;
+}
+function testView(){
+  if(!user)return;
+  if(run){if(Date.now()+offset>=run.end){submit(true);return}showRun()}
+  else{$('tIntro').hidden=false;$('tRun').hidden=true;$('tDone').hidden=true;renderTestIntro()}
+}
+async function checkActive(){
+  if(!user)return;
+  try{const r=await api('getActiveSession',user.sid);
+    if(r&&r.token){setRun(r);if(location.hash==='#test')showRun();else toast('คุณมีแบบทดสอบที่ยังทำไม่เสร็จ ไปที่เมนู "แบบทดสอบ" เพื่อทำต่อ')}
+    else if(r&&r.finalized){const l=await api('login',user.sid,user.name);ST=l.status;renderHome();renderTestIntro();toast('แบบทดสอบที่ค้างไว้หมดเวลาแล้ว ระบบส่งคำตอบให้อัตโนมัติ')}
+  }catch(x){}
+}
+function setRun(r){
+  offset=r.now-Date.now();
+  const local=store.get('plc-run-'+r.token)||{};
+  run={token:r.token,end:r.end,minutes:r.minutes,qs:r.qs,ans:Object.assign({},r.ans||{},local)};
+}
+$('tStart').addEventListener('click',async()=>{
+  const b=$('tStart');b.disabled=true;b.textContent='กำลังเตรียมข้อสอบ…';
+  try{const r=await api('startTest',user.sid,user.name);setRun(r);showRun();scrollTo(0,0)}
+  catch(x){toast(x.message,true)}
+  b.disabled=false;b.textContent='เริ่มทำแบบทดสอบ';
+});
+function showRun(){
+  $('tIntro').hidden=true;$('tDone').hidden=true;$('tRun').hidden=false;
+  $('tQs').innerHTML=run.qs.map((x,i)=>`<div class="q" id="tq${i}"><h3>${i+1}. ${md(x.q)}</h3><div class="opts">${x.o.map((o,j)=>`<button class="opt${run.ans[x.id]===j?' sel':''}" data-id="${esc(x.id)}" data-j="${j}"><span class="k">${KEYS[j]}</span><span>${md(o)}</span></button>`).join('')}</div></div>`).join('');
+  updRun();tick();
+}
+function updRun(){
+  $('cnt').textContent=`ตอบแล้ว ${Object.keys(run.ans).length}/${run.qs.length} ข้อ`;
+  $('dots').innerHTML=run.qs.map((x,i)=>`<a data-to="tq${i}" class="${run.ans[x.id]!==undefined?'done':''}">${i+1}</a>`).join('');
+}
+let saveT;
+$('tQs').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||!run)return;
+  run.ans[b.dataset.id]=+b.dataset.j;store.set('plc-run-'+run.token,run.ans);
+  b.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));updRun();
+  clearTimeout(saveT);const tk=run.token,a={...run.ans};saveT=setTimeout(()=>api('saveProgress',tk,a).catch(()=>{}),2500);
+});
+$('dots').addEventListener('click',e=>{const a=e.target.closest('[data-to]');if(a)$(a.dataset.to).scrollIntoView({block:'center'})});
+function tick(){
+  if(!run)return;const left=run.end-(Date.now()+offset);
+  $('clock').textContent=fmt(left);$('tbar').style.width=Math.max(0,left/(run.minutes*60000)*100).toFixed(1)+'%';
+  $('timer').classList.toggle('warn',left<=60000);
+  if(left<=0)submit(true);
+}
+setInterval(tick,250);
+function askSubmit(){const left=run.qs.length-Object.keys(run.ans).length;$('mtext').textContent=left?`ยังไม่ได้ตอบอีก ${left} ข้อ ถ้าส่งตอนนี้ ข้อที่ไม่ได้ตอบจะได้ 0 คะแนน`:'ตอบครบทุกข้อแล้ว ส่งคำตอบได้เลย ส่งแล้วแก้ไขไม่ได้';$('modal').hidden=false;$('mNo').focus()}
+$('tSubmit').addEventListener('click',askSubmit);$('tSubmit2').addEventListener('click',askSubmit);
+$('mNo').addEventListener('click',()=>$('modal').hidden=true);
+$('mYes').addEventListener('click',()=>{$('modal').hidden=true;submit(false)});
+let submitting=false;
+async function submit(auto){
+  if(!run||submitting)return;submitting=true;
+  const r0=run;$('tSubmit').disabled=$('tSubmit2').disabled=true;$('clock').textContent='กำลังส่ง…';
+  try{
+    const r=await api('submitTest',r0.token,r0.ans,auto);
+    store.del('plc-run-'+r0.token);run=null;
+    const l=await api('login',user.sid,user.name);ST=l.status;renderHome();renderTestIntro();
+    if(r.already){$('tRun').hidden=true;$('tIntro').hidden=false;renderTestIntro();toast('แบบทดสอบนี้ส่งไปแล้ว')}
+    else showResult(r);
+  }catch(x){toast('ส่งคำตอบไม่สำเร็จ: '+x.message+' ระบบจะลองใหม่อีกครั้ง',true);setTimeout(()=>{submitting=false;submit(auto)},4000);return}
+  $('tSubmit').disabled=$('tSubmit2').disabled=false;submitting=false;
+}
+function showResult(r){
+  const s=P.settings;$('tIntro').hidden=true;$('tRun').hidden=true;$('tDone').hidden=false;
+  $('tDone').innerHTML=`<div class="result${r.pass?'':' fail'}"><p style="margin:0 0 6px;font-weight:700">${r.auto?'หมดเวลา ระบบส่งคำตอบให้อัตโนมัติ':'ส่งคำตอบเรียบร้อย'} · ${esc(user.name)} (${esc(user.sid)})</p><div class="big">${r.score}/${r.n}</div><p style="margin:8px 0 0">คิดเป็น ${r.pct}% · ${r.pass?'ผ่านเกณฑ์':'ยังไม่ผ่านเกณฑ์'} ${s.passPercent}% · ใช้เวลา ${fmt(r.used*1000)} นาที</p></div>`+
+   (r.detail?'<h2>ทบทวนคำตอบ</h2>'+r.detail.map((x,i)=>`<div class="q"><h3>${i+1}. ${md(x.q)} <span class="note">(หน่วยที่ ${x.u})</span></h3><div class="opts">${x.o.map((o,j)=>`<div class="opt${j===x.a?' right':x.c===j?' wrong':''}"><span class="k">${KEYS[j]}</span><span>${md(o)}${x.c===j?' · คำตอบของคุณ':''}</span></div>`).join('')}</div>${x.c===null?'<p class="note" style="margin:8px 0 0">ไม่ได้ตอบข้อนี้</p>':''}</div>`).join(''):'<p class="note">ครูผู้สอนจะแจ้งเฉลยภายหลัง</p>')+
+   `<div class="next" style="margin-top:20px"><a class="btn" href="#home" target="_self">← หน้าแรก</a>${s.allowRetake?'<button class="btn pri" id="tAgain">ทำแบบทดสอบอีกครั้ง</button>':''}</div>`;
+  const ag=$('tAgain');if(ag)ag.addEventListener('click',()=>{$('tDone').hidden=true;$('tIntro').hidden=false;renderTestIntro();scrollTo(0,0)});
+  scrollTo(0,0);
+}
+
+/* ================= start ================= */
+const PUBKEY='plc-pub-v1';
+async function fetchPublic(){
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+  try{const r=await fetch(API+'?api=public',{signal:ctl.signal,redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.data}
+  catch(e){throw new Error(e.name==='AbortError'?'เซิร์ฟเวอร์ตอบช้าเกินไป':e.message||'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')}
+  finally{clearTimeout(tm)}
+}
+const sig=d=>JSON.stringify([d.settings,d.units,d.content,d.exercises,d.wsq]);
+(async()=>{
+  const fail=m=>{$('loader').hidden=false;$('loader').innerHTML='<div style="text-align:center;padding:20px">โหลดบทเรียนไม่สำเร็จ<br><small>'+esc(m)+'</small><br><br><button class="btn pri" onclick="location.reload()">ลองใหม่</button></div>'};
+  if(!API_OK){fail('ยังไม่ได้ใส่ลิงก์ Apps Script ในไฟล์ config.js');return}
+  const cached=store.get(PUBKEY);
+  const start=d=>{P=d;offset=0;buildPages();$('loader').hidden=true;applyUser();route();
+    if(user){api('login',user.sid,user.name).then(r=>{user={sid:r.sid,name:r.name,room:r.room};ST=r.status;store.set('plc-user',user);applyUser();checkActive()}).catch(e=>{if(!/เชื่อมต่อ|ช้าเกินไป/.test(e.message)){store.del('plc-user');user=null;applyUser()}})}};
+  if(cached&&cached.units){
+    start(cached);
+    fetchPublic().then(d=>{store.set(PUBKEY,d);offset=(d.now||Date.now())-Date.now();
+      if(sig(d)!==sig(cached)&&!run){P=d;const h=location.hash;buildPages();renderHome();renderTestIntro();showLasts();if(/^#[ke]\d/.test(h))route(false)}}).catch(()=>{});
+  }else{
+    const slow=setTimeout(()=>{const d=$('loader').querySelector('div');if(d)d.insertAdjacentHTML('beforeend','<br><small>เปิดครั้งแรกอาจใช้เวลาสักครู่ ครั้งต่อไปจะเร็วขึ้น</small>')},6000);
+    try{const d=await fetchPublic();clearTimeout(slow);store.set(PUBKEY,d);start(d);offset=(d.now||Date.now())-Date.now()}
+    catch(x){clearTimeout(slow);fail(x.message)}
+  }
+})();
+}
+</script>
+</body>
+</html>

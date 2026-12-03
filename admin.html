@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>หลังบ้าน · เรียนรู้ระบบคัดแยกชิ้นงาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: ครูพี่เลี้ยงที่อธิบายชัด ทีละขั้น สำหรับนักเรียนอาชีวะเรียนด้วยตนเอง
+   IDEA: กระดาษแบบวงจรบนโต๊ะห้องปฏิบัติการ พื้นขาวเส้นตารางจาง ๆ อุปกรณ์จริงเป็นจุดสี
+   PICTURE: ภาพสถานีคัดแยกชิ้นงาน สายพาน เซนเซอร์ กระบอกสูบ 3 ตัว และถาด 3 ชนิด
+   COLOUR and TYPE: พื้นขาวสว่าง, เหลืองความปลอดภัยเป็นจุดเน้น, เขียวไฟ RUN, แดง STOP / IBM Plex Sans Thai + Plex Mono
+   LAYOUT: ล็อกอิน → หน้าแรกเมนูหน่วย 1–5 + แบบทดสอบ → หน้าใบความรู้ แบบฝึกหัด แบบทดสอบจับเวลา */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16191d,#eceef1);--mute:light-dark(#555d66,#a9b0b8);
+--panel:light-dark(#f4f5f6,#1b1f24);--card:light-dark(#ffffff,#181c21);--line:light-dark(#dde0e3,#333a42);--grid:light-dark(#eef0f2,#1a1e23);
+--yel:#f5c000;--yelsoft:light-dark(#fff4c7,#2c2610);--dev:light-dark(#9a6400,#f5c000);
+--on:light-dark(#15a046,#3ee06d);--onsoft:light-dark(rgba(21,160,70,.14),rgba(62,224,109,.2));
+--red:#d62828;--redsoft:light-dark(#fde8e8,#3a1717);--accent:light-dark(#b3261e,#ff6b5e);--shadow:light-dark(0 6px 24px rgba(22,25,29,.08),0 6px 24px rgba(0,0,0,.4))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+body.locked{overflow:hidden}
+[hidden]{display:none!important}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5.4vw,52px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:19px}
+p{margin:0 0 1em;max-width:70ch}
+.mono{font-family:"IBM Plex Mono",monospace;font-weight:600}
+code{font-family:"IBM Plex Mono",monospace;font-weight:600;background:var(--yelsoft);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+button{font-family:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.t-ink{fill:var(--ink)}.t-mute{fill:var(--mute)}.t-dev{fill:var(--dev)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:500;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--yel);border-color:var(--yel);color:#16191d;font-weight:700}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{display:flex;gap:4px;align-items:center;padding:8px max(5vw,16px);overflow-x:auto}
+.topin a{flex:none;padding:8px 12px;border-radius:8px;font-size:15px;text-decoration:none;white-space:nowrap}
+.topin a.cur{background:var(--yel);color:#16191d;font-weight:700}
+.brand{font-weight:700;margin-right:8px;padding-left:0!important;display:flex;align-items:center;gap:8px}
+.logo{width:28px;height:28px;border-radius:7px;background:repeating-linear-gradient(-45deg,#16191d 0 5px,var(--yel) 5px 10px);flex:none}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;padding-left:10px}
+.who[hidden]{display:none}.who b{font-size:15px;white-space:nowrap}.who small{color:var(--mute);font-size:13px;white-space:nowrap}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--yel);color:#16191d;display:grid;place-items:center;font-weight:700;flex:none}
+.out{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;min-height:36px;white-space:nowrap}
+.sub{display:flex;gap:6px;align-items:center;padding:8px max(5vw,16px);border-top:1px solid var(--line);overflow-x:auto}
+.sub[hidden]{display:none}
+.sub span{flex:none;font-size:14px;color:var(--mute);margin-right:4px}
+.sub a{flex:none;min-width:44px;min-height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:700;font-size:15px;padding:0 10px}
+.sub a.cur{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sub .swap{margin-left:auto;font-weight:500;white-space:nowrap}
+.prog{height:3px;background:var(--line)}.prog i{display:block;height:100%;width:0;background:var(--on)}
+.page[hidden]{display:none}
+/* hero */
+.hero{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.tag{display:inline-block;font-weight:700;font-size:15px;background:var(--yelsoft);border:1px solid var(--yel);padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.greet{font-size:17px;margin:0 0 4px;color:var(--mute)}
+.lead{font-size:19px;color:var(--mute);max-width:56ch}
+.homeart{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.homeart svg{display:block;width:100%;height:auto}
+.herogrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:14px}
+.heroart{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.heroart svg{width:100%;height:auto;display:block}
+.obj{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.obj h3{margin-bottom:8px}.obj ol{margin:0;padding-left:1.2em}.obj li{margin:4px 0}
+/* home units */
+.units{display:grid;gap:12px;margin-top:8px}
+.unit{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.unit .n{width:52px;height:52px;border-radius:12px;background:var(--yel);color:#16191d;display:grid;place-items:center;font-size:24px;font-weight:700}
+.unit.soon .n{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.unit h3{margin:0 0 2px;font-size:18px}
+.unit p{margin:0;font-size:15px;color:var(--mute)}
+.unit .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.chip.ok{background:var(--onsoft);color:var(--on)}.chip.wait{background:var(--panel);color:var(--mute);border:1px solid var(--line)}
+.testcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin-top:20px;border:2px solid var(--yel);border-radius:16px;padding:clamp(18px,3vw,28px);background:var(--yelsoft)}
+.testcard h2{margin:0 0 4px}.testcard p{margin:0;color:var(--mute)}
+.facts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.facts b{font-size:20px;display:block;line-height:1.2}
+/* content */
+.secnav{display:flex;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}
+.secnav button{flex:none;font-size:15px;color:var(--ink);padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer;min-height:38px}
+section.band{border-bottom:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--yel);color:#16191d;font-weight:700;margin-right:10px;vertical-align:4px;font-size:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-bottom:6px}.card ul{margin:0;padding-left:1.2em}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:14px 0}
+.parts div{border:1px solid var(--line);border-left:4px solid var(--yel);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
+.parts b{display:block;font-size:16px}
+.photo{border:2px dashed var(--line);border-radius:12px;min-height:170px;display:grid;place-items:center;text-align:center;color:var(--mute);padding:20px;font-size:15px}
+.vid{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:18px 0;text-decoration:none}
+.vid .play{flex:none;width:60px;height:60px;border-radius:12px;background:var(--red);display:grid;place-items:center}
+.vid.wait .play{background:#b9bfc5}
+.vid small{display:block;color:var(--mute);font-size:14px}
+.vframe{position:relative;aspect-ratio:16/9;margin:18px 0;border-radius:12px;overflow:hidden;background:#000}.vframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.scan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 6px}
+.scan div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;transition:border-color .3s,background .3s}
+.scan div.on{border-color:var(--on);background:var(--onsoft)}
+.scan b{display:block;font-size:17px}.scan span{font-size:14px;color:var(--mute)}
+.loop{font-size:14px;color:var(--mute);text-align:center}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--panel);font-weight:700}
+.sym svg{display:block;color:var(--ink)}
+.io td:first-child,.io td:nth-child(3){font-family:"IBM Plex Mono",monospace;font-weight:600}
+.term{border-bottom:2px dotted var(--accent);cursor:help;position:relative;font-weight:500}
+.term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);width:min(260px,80vw);background:var(--ink);color:var(--bg);font-size:14px;line-height:1.5;font-weight:400;padding:10px 12px;border-radius:8px;z-index:5}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:s;position:relative;padding:12px 14px 12px 56px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--yel);color:#16191d;display:grid;place-items:center;font-weight:700;font-size:15px}
+.codebox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0}
+.codebox pre{margin:0;font:600 15px/1.8 "IBM Plex Mono",monospace}
+.codebox .c{color:var(--mute);font-weight:500}
+.copy{position:absolute;top:10px;right:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.callout{background:var(--yelsoft);border-left:4px solid var(--yel);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:16px}
+.next{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.topics{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.topics li{border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:0 10px 10px 0;padding:10px 14px}
+/* quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:12px 0;background:var(--card)}
+.q h3{font-size:17px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px;cursor:pointer;min-height:44px;display:flex;gap:10px;align-items:flex-start}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.sel{border-color:var(--ink);background:var(--panel)}.opt.sel .k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt.right{border-color:var(--on);background:var(--onsoft)}
+.opt.wrong{border-color:var(--red);background:var(--redsoft)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.exp{margin-top:10px;font-size:15px;display:none}.q.done .exp{display:block}
+.score{font-size:18px;font-weight:700;margin-top:10px}
+.last{font-size:15px;color:var(--mute)}
+/* worksheet */
+.ws{border:2px solid var(--yel);border-radius:16px;padding:clamp(16px,3vw,28px);margin-top:24px}
+.form{display:grid;gap:12px;margin-top:16px}
+.form label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+input,textarea{font:16px "IBM Plex Sans Thai",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+input[readonly]{background:var(--panel)}
+.form .later{opacity:.55}
+.note{font-size:14px;color:var(--mute)}
+/* test */
+.rules{display:grid;gap:8px;padding-left:1.2em;margin:12px 0 20px}
+.timer{position:sticky;top:var(--toph,58px);z-index:15;display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+.clock{font:600 clamp(26px,4vw,34px)/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.warn .clock{color:var(--red)}
+.timer.warn{border-color:var(--red)}
+.tbar{flex:1 1 160px;height:8px;background:var(--panel);border-radius:99px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--on);transition:width .25s linear}
+.timer.warn .tbar i{background:var(--red)}
+.cnt{font-size:15px;color:var(--mute);white-space:nowrap}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.dots a{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}
+.dots a.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-radius:16px;padding:clamp(18px,3vw,28px);border:2px solid var(--on);background:var(--onsoft);margin-bottom:18px}
+.result.fail{border-color:var(--red);background:var(--redsoft)}
+.big{font:700 clamp(40px,7vw,64px)/1 "IBM Plex Sans Thai",sans-serif}
+.modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
+.modal[hidden]{display:none}
+.mbox{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 20px 60px rgba(22,25,29,.2)}
+.mbox .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+/* login */
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px)}
+.gate[hidden]{display:none}
+.lcard{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(22,25,29,.18);overflow:hidden}
+.lcard .strip{height:8px;background:repeating-linear-gradient(-45deg,#16191d 0 10px,var(--yel) 10px 20px)}
+.lin{padding:24px clamp(18px,4vw,28px) 26px;display:grid;gap:14px}
+.lin h2{font-size:26px;margin:0}
+.lin p{margin:0;color:var(--mute);font-size:15px}
+.lin label{display:grid;gap:4px;font-weight:500;font-size:15px}
+.err{color:var(--accent);font-size:14px;min-height:20px}
+@media(max-width:820px){.herogrid{grid-template-columns:minmax(0,1fr)}.unit{grid-template-columns:auto minmax(0,1fr)}.unit .acts{grid-column:1/-1;justify-content:flex-start}.testcard{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;white-space:normal}.stack td:empty{display:none}.scan{grid-template-columns:minmax(0,1fr)}.who small{display:none}.unit .acts .btn{flex:1}}
+.flow{stroke-dasharray:6 10;animation:fl 1.2s linear infinite}@keyframes fl{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+
+
+/* ---- admin ---- */
+.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);margin-bottom:12px}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.status.ok i{background:var(--on)}.status.loc i{background:#ff9f1a}
+.lockbox{max-width:480px;border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:12px}
+.savebar{position:sticky;top:var(--toph,58px);z-index:14;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:6px 0 14px;box-shadow:var(--shadow)}
+.savebar .msg{flex:1 1 200px;font-size:15px;color:var(--mute)}
+.savebar.dirty{border-color:var(--yel);background:var(--yelsoft)}.savebar.dirty .msg{color:var(--ink);font-weight:500}
+.atabs{display:flex;gap:6px;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:18px}
+.atabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 14px;font-size:16px;color:var(--mute);cursor:pointer;min-height:44px}
+.atabs button.cur{color:var(--ink);font-weight:700;border-bottom-color:var(--yel)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.tools select,.tools input{min-height:44px}
+select{font:16px "IBM Plex Sans Thai",sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:20px}
+.setgrid label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.setgrid .ck{display:flex;gap:10px;align-items:center;font-weight:500}
+.ck input{width:22px;height:22px;min-height:0;accent-color:#d99a00}
+.qe{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card)}
+.qe.open{border-color:var(--ink)}
+.qe.bad{border-color:var(--red)}
+.qh{display:flex;gap:10px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.qn{flex:none;width:30px;height:30px;border-radius:8px;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:14px}
+.qt{flex:1 1 220px;font-size:16px}
+.badge{flex:none;font-size:13px;font-weight:700;background:var(--yelsoft);border:1px solid var(--yel);padding:1px 8px;border-radius:99px}
+.qbtns{display:flex;gap:6px;flex:none}
+.ib{min-width:40px;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer;font-size:14px;padding:0 10px}
+.ib.danger{color:var(--red)}.ib.danger.arm{background:var(--red);color:#fff;border-color:var(--red)}
+.qf{display:grid;gap:10px;padding:4px 14px 16px;border-top:1px solid var(--line)}
+.qf label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.orow{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center}
+.orow input[type=radio]{width:22px;height:22px;min-height:0;accent-color:var(--on)}
+.orow b{width:24px;text-align:center}
+.orow.right input[type=text]{border-color:var(--on);background:var(--onsoft)}
+.hint{font-size:13px;color:var(--mute)}
+.warn{font-size:14px;color:var(--accent)}
+.ucard{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;display:grid;gap:10px}
+.ucard label{display:grid;gap:4px;font-size:15px;font-weight:500}
+.ucard h3{margin:0}
+.rtable td,.rtable th{white-space:nowrap}
+.rtable td.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--mute)}
+textarea.code{font:14px/1.6 "IBM Plex Mono",monospace;width:100%}
+.tlink{color:var(--mute);font-size:14px;text-decoration:underline;justify-self:center;background:none;border:0;cursor:pointer}
+
+
+/* ---- Apps Script additions ---- */
+.loader{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:var(--bg);font-size:17px;color:var(--mute)}
+.loader[hidden]{display:none}
+.spin{width:42px;height:42px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--yel);animation:sp 0.9s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:min(560px,92vw);box-shadow:var(--shadow)}
+.toast[hidden]{display:none}.toast.bad{background:var(--red);color:#fff}
+.blk{margin:14px 0}
+.bh{margin-top:34px;padding-top:6px}
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.listcard{border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:0 12px 12px 0;padding:12px 16px}
+.listcard h3{margin-bottom:6px}.listcard ul{margin:0;padding-left:1.2em}.listcard li{margin:3px 0}
+.diag{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+.diag svg{display:block;width:100%;height:auto}
+.unithead{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;border-bottom:1px solid var(--line)}
+.wsq label{display:grid;gap:6px;font-weight:500;font-size:16px}
+.wsq textarea{width:100%;min-height:90px}
+.preview{max-width:240px;border-radius:8px;border:1px solid var(--line);margin-top:6px;display:block}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line)}
+.pill.ok{background:var(--onsoft);color:var(--on);border-color:transparent;font-weight:700}
+.pill.bad{background:var(--redsoft);color:var(--red);border-color:transparent;font-weight:700}
+.mbox.wide{width:min(860px,100%);max-height:88vh;overflow:auto}
+.blkedit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--card);display:grid;gap:8px}
+.blkedit .row1{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.blkedit textarea{width:100%;min-height:70px}
+.blkedit img{max-width:200px;border-radius:8px;border:1px solid var(--line)}
+.fieldrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+@media print{
+  .top,.sub,.secnav,.savebar,.atabs,.tools,.noprint,footer,.btn,.ib{display:none!important}
+  body{font-size:12pt}.band{padding:0}.page{display:block}
+  table{font-size:10pt}th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-only{display:block!important}
+}
+.print-only{display:none}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
+
+<script src="config.js"></script>
+</head>
+<body>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox wide"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 id="mTitle" style="margin:0"></h2><button class="ib" id="mClose" aria-label="ปิด">ปิด ✕</button></div><div id="mBody"></div></div>
+</div>
+
+<nav class="top" id="top" aria-label="เมนู">
+  <div class="topin">
+    <span class="brand"><span class="logo"></span>หลังบ้าน · เรียนรู้ระบบคัดแยกชิ้นงาน</span>
+    <div class="who" id="who" hidden><a class="btn" id="openWeb" target="_blank" rel="noopener">เปิดหน้านักเรียน</a><button class="out" id="logout">ออกจากระบบ</button></div>
+  </div>
+</nav>
+
+<main><section class="band"><div class="wrap">
+  <div id="loginBox">
+    <form class="lockbox" id="loginForm" style="margin:6vh auto">
+      <div class="tag" style="justify-self:start;margin:0">หลังบ้านสำหรับครู</div>
+      <h2 style="margin:0">เข้าสู่ระบบหลังบ้าน</h2>
+      <p class="note" style="margin:0">ใช้รหัสผ่านที่ตั้งไว้จากเมนู "ระบบบทเรียน → ตั้งรหัสผ่านหลังบ้าน" ใน Google Sheet</p>
+      <label style="display:grid;gap:4px;font-weight:500">รหัสผ่าน<input type="password" id="pw" autocomplete="current-password"></label>
+      <div class="err" id="err"></div>
+      <button class="btn pri" type="submit" id="loginBtn">เข้าสู่ระบบ</button>
+    </form>
+  </div>
+  <div id="app" hidden>
+    <div class="savebar" id="savebar"><span class="msg" id="saveMsg">ข้อมูลเป็นปัจจุบัน</span><button class="btn" id="btnReload">โหลดข้อมูลใหม่</button><button class="btn pri" id="btnSave" disabled>บันทึกข้อมูล</button></div>
+    <div class="atabs" role="tablist">
+      <button data-tab="results">ผลคะแนนและใบงาน</button><button data-tab="content">ใบความรู้</button><button data-tab="wsq">ใบงาน (คำถาม)</button><button data-tab="ex">แบบฝึกหัด</button><button data-tab="test">ข้อสอบ</button><button data-tab="units">หน่วย</button><button data-tab="roster">รายชื่อนักเรียน</button><button data-tab="settings">ตั้งค่า</button>
+    </div>
+    <div id="panel"></div>
+  </div>
+</div></section></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS='กขคง';
+const fmt=sec=>{sec=Math.max(0,Math.round(sec||0));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const thDate=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})};
+const rid=p=>p+Math.random().toString(36).slice(2,10);
+const API=(window.PLC_CONFIG&&window.PLC_CONFIG.API_URL)||'';
+const API_OK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(API);
+async function api(fn,...args){
+  if(!API_OK)throw new Error('ยังไม่ได้ใส่ลิงก์ Apps Script ในไฟล์ config.js');
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+  let r;
+  try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),signal:ctl.signal,redirect:'follow'})}
+  catch(e){throw new Error(e.name==='AbortError'?'เซิร์ฟเวอร์ตอบช้าเกินไป ลองใหม่อีกครั้ง':'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต')}
+  finally{clearTimeout(tm)}
+  let j;try{j=await r.json()}catch(e){throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง (ตรวจสอบว่า Deploy แบบ "ทุกคน" และลิงก์ใน config.js ถูกต้อง)')}
+  if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');
+  return j.data;
+}
+let toastT;
+function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,bad?7000:3500)}
+const PARTS={content:'ใบความรู้',wsq:'ใบงาน',ex:'แบบฝึกหัด',test:'ข้อสอบ',units:'หน่วย',roster:'รายชื่อนักเรียน',settings:'ตั้งค่า'};
+const TYPES={heading:'หัวข้อ',text:'ข้อความ',list:'รายการ (บรรทัดละข้อ)',steps:'ขั้นตอน (เรียงเลข)',image:'รูปภาพ',video:'คลิป YouTube',callout:'กล่องเน้น',code:'โค้ด / คำสั่ง',table:'ตาราง',diagram:'แผนผังสำเร็จรูป'};
+const DIAGRAMS={'plc-io':'แผนผัง ปุ่มกด → PLC → เอาต์พุต','scan':'วงรอบการสแกน 3 ขั้น','symbols':'ตารางสัญลักษณ์ Ladder พื้นฐาน','sorting':'ภาพสถานีคัดแยกชิ้นงาน'};
+const HELP={heading:['ข้อความหัวข้อ',''],text:['ข้อความ (ใช้ **ตัวหนา** และ `โค้ด` ได้)',''],list:['รายการ บรรทัดละ 1 ข้อ','หัวเรื่องของรายการ (ไม่บังคับ)'],steps:['ขั้นตอน บรรทัดละ 1 ขั้น','หัวเรื่อง (ไม่บังคับ)'],image:['รหัสไฟล์ Google Drive หรือลิงก์รูป https://','คำอธิบายภาพ'],video:['ลิงก์หรือรหัส YouTube','ชื่อคลิป'],callout:['ข้อความในกล่อง','คำนำ เช่น จำไว้ / ระวัง'],code:['โค้ดหรือคำสั่ง','หัวเรื่อง (ไม่บังคับ)'],table:['แถวละบรรทัด แยกช่องด้วย | แถวแรกเป็นหัวตาราง','หัวเรื่องตาราง (ไม่บังคับ)'],diagram:['',"หัวเรื่อง/คำอธิบาย (ไม่บังคับ)"]};
+
+const A={t:sessionStorage.getItem('plc-adm')||'',D:null,R:null,tab:'results',u:1,filter:0,open:new Set(),arm:null,dirty:new Set(),q:'',room:''};
+
+/* ================= auth ================= */
+async function call(fn,...a){try{return await api(fn,A.t,...a)}catch(e){if(/^AUTH/.test(e.message)){logout(true)}throw e}}
+function logout(expired){sessionStorage.removeItem('plc-adm');A.t='';$('app').hidden=true;$('who').hidden=true;$('loginBox').hidden=false;if(expired)$('err').textContent='หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบอีกครั้ง'}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const b=$('loginBtn');b.disabled=true;$('err').textContent='';
+  try{A.t=await api('adminLogin',$('pw').value);sessionStorage.setItem('plc-adm',A.t);$('pw').value='';await boot()}
+  catch(x){$('err').textContent=x.message}
+  b.disabled=false;
+});
+$('logout').addEventListener('click',()=>{api('adminLogout',A.t).catch(()=>{});logout()});
+async function boot(){
+  $('loginBox').hidden=true;$('app').hidden=false;$('who').hidden=false;
+  $('panel').innerHTML='<p class="note">กำลังโหลดข้อมูล…</p>';
+  try{await loadAll()}catch(e){if(!A.t)return;$('panel').innerHTML='<div class="empty">โหลดข้อมูลไม่สำเร็จ: '+esc(e.message)+'</div>';return}
+  render();
+}
+async function loadAll(){A.D=await call('adminGetAll');A.dirty.clear();A.R=null;$('openWeb').href=A.D.links.web||'index.html';markDirty()}
+
+/* ================= save bar ================= */
+function markDirty(part){if(part)A.dirty.add(part);const d=[...A.dirty];$('savebar').classList.toggle('dirty',d.length>0);$('btnSave').disabled=!d.length;$('saveMsg').textContent=d.length?'ยังไม่ได้บันทึก: '+d.map(p=>PARTS[p]).join(', '):'ข้อมูลเป็นปัจจุบัน'}
+addEventListener('beforeunload',e=>{if(A.dirty.size){e.preventDefault();e.returnValue=''}});
+$('btnReload').addEventListener('click',async()=>{if(A.dirty.size&&!$('btnReload').dataset.arm){$('btnReload').dataset.arm=1;$('btnReload').textContent='ยืนยัน (ทิ้งการแก้ไข)';setTimeout(()=>{delete $('btnReload').dataset.arm;$('btnReload').textContent='โหลดข้อมูลใหม่'},4000);return}
+  delete $('btnReload').dataset.arm;$('btnReload').textContent='โหลดข้อมูลใหม่';await loadAll();render();toast('โหลดข้อมูลล่าสุดแล้ว')});
+$('btnSave').addEventListener('click',async()=>{
+  const bad=validate();if(bad){toast(bad,true);return}
+  const b=$('btnSave');b.disabled=true;$('saveMsg').textContent='กำลังบันทึก…';
+  try{
+    for(const p of [...A.dirty]){
+      if(p==='content'||p==='wsq'){const c={};A.D[p].forEach(x=>{c[x.u]=(c[x.u]||0)+1;x.order=c[x.u]})}
+      const data=p==='settings'?A.D.settings:p==='test'?A.D.bank:A.D[p];
+      await call('adminSave',p,data);A.dirty.delete(p);
+    }
+    await loadAll();render();toast('บันทึกเรียบร้อย นักเรียนเห็นข้อมูลใหม่เมื่อรีเฟรชหน้า');
+  }catch(e){toast('บันทึกไม่สำเร็จ: '+e.message,true);markDirty()}
+});
+function validate(){
+  const chk=(list,label)=>{const x=list.find(q=>!String(q.q).trim()||q.o.some(o=>!String(o).trim()));if(x){A.open.add(x.id);return `${label}: มีข้อที่กรอกคำถามหรือตัวเลือกไม่ครบ`}};
+  if(A.dirty.has('test')){const m=chk(A.D.bank,'ข้อสอบ');if(m){A.tab='test';A.filter=0;render();return m}}
+  if(A.dirty.has('ex')){const m=chk(A.D.ex,'แบบฝึกหัด');if(m){A.tab='ex';A.u=A.D.ex.find(q=>A.open.has(q.id)).u;render();return m}}
+  return '';
+}
+
+/* ================= tabs ================= */
+document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;A.tab=b.dataset.tab;A.arm=null;render()});
+const panel=$('panel');
+function unitBtns(cnt){return `<div class="tools">${A.D.units.map(u=>`<button class="btn${A.u===u.n?' pri':''}" data-u="${u.n}">หน่วย ${u.n}${cnt?` (${cnt(u.n)})`:''}</button>`).join('')}</div>`}
+function render(){
+  document.querySelectorAll('.atabs button').forEach(b=>b.classList.toggle('cur',b.dataset.tab===A.tab));
+  const D=A.D;let h='';
+  if(A.tab==='results'){h=`<h2>ผลคะแนนและใบงาน</h2><div class="tools"><input id="q" placeholder="ค้นหาชื่อหรือเลขประจำตัว" value="${esc(A.q)}"><select id="room"><option value="">ทุกห้อง</option></select><button class="btn" data-act="refresh">รีเฟรช</button><button class="btn" data-act="csv">คัดลอกเป็น CSV</button><button class="btn" data-act="print">พิมพ์ตารางนี้</button><button class="btn" data-act="pdf-summary">PDF สรุปทั้งห้อง</button><button class="btn" data-act="pdf-class">PDF รายบุคคลทั้งห้อง</button></div><div id="rbox"><p class="note">กำลังโหลด…</p></div>`}
+  if(A.tab==='content'){
+    const list=D.content.filter(b=>b.u===A.u);
+    h=`<h2>ใบความรู้</h2><p class="note">แต่ละหน่วยประกอบด้วย "บล็อก" เรียงจากบนลงล่าง จะแทรกรูป คลิป หรือข้อความตรงไหนก็เพิ่มบล็อกแล้วเลื่อนขึ้นลงได้ เสร็จแล้วกด "บันทึกข้อมูล" ด้านบน</p>${unitBtns(n=>D.content.filter(b=>b.u===n).length)}
+    <div class="tools"><a class="btn" href="${esc(D.links.web||'index.html')}#k${A.u}" target="_blank" rel="noopener">ดูหน้านักเรียน หน่วย ${A.u}</a></div>
+    ${list.length?list.map((b,i)=>blockEditor(b,i,list.length)).join(''):'<div class="empty">ยังไม่มีเนื้อหาในหน่วยนี้</div>'}
+    <div class="tools" style="margin-top:12px"><select id="newType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn pri" data-act="add-block">+ เพิ่มบล็อกท้ายหน่วย ${A.u}</button></div>`;
+  }
+  if(A.tab==='wsq'){
+    const list=D.wsq.filter(x=>x.u===A.u);
+    h=`<h2>ใบงาน (ขั้นตอนและคำถาม)</h2><p class="note">ชนิด <b>ขั้นตอน</b> = คำสั่งให้ปฏิบัติ (ไม่ต้องตอบ) · <b>คำถามพิมพ์ตอบ</b> = ช่องพิมพ์คำตอบ · <b>แนบรูป</b> = ให้นักเรียนอัปโหลดภาพหน้าจอ</p>${unitBtns(n=>D.wsq.filter(x=>x.u===n).length)}
+    ${list.length?list.map((x,i)=>`<div class="blkedit" data-wi="${D.wsq.indexOf(x)}"><div class="row1"><span class="qn">${i+1}</span><select data-wf="type"><option value="step"${x.type==='step'?' selected':''}>ขั้นตอน</option><option value="text"${x.type==='text'?' selected':''}>คำถามพิมพ์ตอบ</option><option value="image"${x.type==='image'?' selected':''}>แนบรูป</option></select><span style="flex:1"></span><button class="ib" data-act="w-up">↑</button><button class="ib" data-act="w-down">↓</button><button class="ib danger${A.arm==='w'+D.wsq.indexOf(x)?' arm':''}" data-act="w-del">${A.arm==='w'+D.wsq.indexOf(x)?'ยืนยันลบ':'ลบ'}</button></div><textarea data-wf="text" rows="2">${esc(x.text)}</textarea></div>`).join(''):'<div class="empty">ยังไม่มีใบงานในหน่วยนี้</div>'}
+    <div class="tools" style="margin-top:12px"><button class="btn" data-act="w-add" data-type="step">+ ขั้นตอน</button><button class="btn" data-act="w-add" data-type="text">+ คำถามพิมพ์ตอบ</button><button class="btn" data-act="w-add" data-type="image">+ แนบรูป</button></div>`;
+  }
+  if(A.tab==='test'){
+    const cnt=[1,2,3,4,5].map(n=>D.bank.filter(x=>x.u===n).length);
+    const list=D.bank.map((q,i)=>[q,i]).filter(([q])=>!A.filter||q.u===A.filter);
+    h=`<h2>คลังข้อสอบ <span class="note">ทั้งหมด ${D.bank.length} ข้อ · ${cnt.map((c,i)=>`หน่วย ${i+1}: ${c}`).join(' · ')}</span></h2>
+    <p class="note">ตั้งเวลา เกณฑ์ผ่าน จำนวนข้อที่สุ่ม และการแสดงเฉลย ได้ที่แท็บ "ตั้งค่า"</p>
+    <div class="tools"><select id="filter"><option value="0">แสดงทุกหน่วย</option>${[1,2,3,4,5].map(n=>`<option value="${n}"${A.filter===n?' selected':''}>หน่วยที่ ${n}</option>`).join('')}</select><button class="btn pri" data-act="q-add" data-list="bank">+ เพิ่มข้อสอบใหม่</button></div>
+    ${list.length?list.map(([q,i])=>qCard('bank',q,i)).join(''):'<div class="empty">ยังไม่มีข้อสอบ</div>'}
+    <div class="tools" style="margin-top:12px"><button class="btn" data-act="q-add" data-list="bank">+ เพิ่มข้อสอบใหม่</button></div>`;
+  }
+  if(A.tab==='ex'){
+    const list=D.ex.filter(q=>q.u===A.u);
+    h=`<h2>แบบฝึกหัดรายหน่วย</h2><p class="note">แบบฝึกหัดเฉลยทันทีหลังนักเรียนตอบ และแสดงคำอธิบายเฉลย ไม่จับเวลา</p>${unitBtns(n=>D.ex.filter(q=>q.u===n).length)}
+    ${list.length?list.map((q,i)=>qCard('ex',q,i)).join(''):'<div class="empty">ยังไม่มีแบบฝึกหัดในหน่วยนี้</div>'}
+    <div class="tools" style="margin-top:12px"><button class="btn pri" data-act="q-add" data-list="ex">+ เพิ่มข้อใหม่ในหน่วยที่ ${A.u}</button></div>`;
+  }
+  if(A.tab==='units'){
+    h=`<h2>หน่วยการเรียนรู้</h2>`+D.units.map((u,i)=>`<div class="ucard" data-ui="${i}"><h3>หน่วยที่ ${u.n}</h3><label>ชื่อหน่วย<input data-uf="title" value="${esc(u.title)}"></label><label>คำอธิบายสั้น<input data-uf="desc" value="${esc(u.desc)}"></label><div class="fieldrow"><label>เวลาเรียน (นาที)<input type="number" min="0" data-uf="minutes" value="${u.minutes||''}"></label><label class="ck" style="display:flex;align-self:end"><input type="checkbox" data-uf="open"${u.open?' checked':''}>เปิดให้เรียน (ป้าย "พร้อมเรียน")</label></div></div>`).join('');
+  }
+  if(A.tab==='roster'){
+    h=`<h2>รายชื่อนักเรียน</h2><p class="note">วาง บรรทัดละ 1 คน: <code>เลขประจำตัว ชื่อ นามสกุล</code> หรือคัดลอก 3 คอลัมน์ (เลขประจำตัว, ชื่อ-สกุล, ห้อง) จาก Excel มาวางได้เลย ถ้าต้องการให้เข้าได้เฉพาะคนในรายชื่อ ให้เปิดที่แท็บ "ตั้งค่า"</p>
+    <textarea class="code" rows="14" id="rosterTxt" placeholder="66201010001	สมชาย ใจดี	ชฟ.2/1">${esc(D.roster.map(r=>[r.id,r.name,r.room].filter(Boolean).join('\t')).join('\n'))}</textarea><p class="note" id="rosterInfo"></p>`;
+  }
+  if(A.tab==='settings'){
+    const s=D.settings;
+    h=`<h2>ตั้งค่า</h2><div class="setgrid">${D.settingsDef.map(d=>d.type==='b'?`<label class="ck"><input type="checkbox" data-sk="${d.key}"${s[d.key]?' checked':''}>${esc(d.desc.replace(' (TRUE/FALSE)',''))}</label>`:`<label>${esc(d.desc)}<input ${d.type==='n'?'type="number" min="0"':''} data-sk="${d.key}" value="${esc(s[d.key])}"></label>`).join('')}</div>
+    <div class="callout"><b>แนะนำสำหรับการสอบจริง:</b> ปิด "ให้ทำแบบทดสอบซ้ำได้" และ "แสดงเฉลยหลังส่ง" ถ้านักเรียนคนใดต้องสอบใหม่ กดปุ่ม "อนุญาตให้สอบใหม่" ในหน้ารายละเอียดของนักเรียนคนนั้น</div>
+    <h2 style="margin-top:24px">เปลี่ยนรหัสผ่านหลังบ้าน</h2><form class="tools" id="pwForm"><input type="password" id="newPw" placeholder="รหัสผ่านใหม่ อย่างน้อย 6 ตัวอักษร" autocomplete="new-password"><button class="btn" type="submit">เปลี่ยนรหัสผ่าน</button></form>
+    <h2 style="margin-top:24px">ลิงก์ที่ใช้บ่อย</h2><div class="tools">
+     ${D.links.web?`<a class="btn" href="${esc(D.links.web)}" target="_blank" rel="noopener">หน้านักเรียน</a>`:''}${D.links.sheet?`<a class="btn" href="${esc(D.links.sheet)}" target="_blank" rel="noopener">Google Sheet (ฐานข้อมูล)</a>`:''}${D.links.images?`<a class="btn" href="${esc(D.links.images)}" target="_blank" rel="noopener">โฟลเดอร์รูปบทเรียน</a>`:''}${D.links.uploads?`<a class="btn" href="${esc(D.links.uploads)}" target="_blank" rel="noopener">โฟลเดอร์ไฟล์ที่นักเรียนส่ง</a>`:''}${D.links.pdf?`<a class="btn" href="${esc(D.links.pdf)}" target="_blank" rel="noopener">โฟลเดอร์รายงาน PDF</a>`:''}</div>
+    <p class="note">ลิงก์หน้านักเรียน: <code>${esc(D.links.web||'(ยังไม่ได้ใส่ ลิงก์หน้าเว็บบน GitHub Pages ด้านบน)')}</code><br>ลิงก์หลังบ้าน: <code>${esc(D.links.web?D.links.web.replace(/index\.html?$/,'').replace(/\/?$/,'/')+'admin.html':'')}</code><br>ลิงก์ API (อยู่ในไฟล์ config.js): <code>${esc(D.links.api)}</code></p>`;
+  }
+  panel.innerHTML=h;
+  if(A.tab==='results')loadResults();
+  if(A.tab==='roster')rosterInfo();
+}
+
+/* ================= block editor ================= */
+function blockEditor(b,i,n){
+  const gi=A.D.content.indexOf(b),hp=HELP[b.type]||['',''];
+  let field='';
+  if(b.type==='diagram')field=`<label>เลือกแผนผัง<select data-bf="content">${Object.entries(DIAGRAMS).map(([k,v])=>`<option value="${k}"${b.content===k?' selected':''}>${v}</option>`).join('')}</select></label>`;
+  else if(b.type==='image'){const src=imgSrc(b.content);field=`<label>${hp[0]}<input data-bf="content" value="${esc(b.content)}"></label><div class="row1"><label class="btn" style="cursor:pointer">อัปโหลดรูปจากเครื่อง<input type="file" accept="image/*" data-upload hidden></label><span class="note" data-upmsg></span></div>${src?`<img src="${esc(src)}" alt="ตัวอย่างรูป">`:''}`}
+  else if(b.type==='heading'||b.type==='video')field=`<label>${hp[0]}<input data-bf="content" value="${esc(b.content)}"></label>`;
+  else field=`<label>${hp[0]}<textarea data-bf="content" rows="${b.type==='text'?3:4}" ${b.type==='code'||b.type==='table'?'class="code"':''}>${esc(b.content)}</textarea></label>`;
+  return `<div class="blkedit" data-bi="${gi}"><div class="row1"><span class="qn">${i+1}</span><select data-bf="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${b.type===k?' selected':''}>${v}</option>`).join('')}</select><span style="flex:1"></span><button class="ib" data-act="b-up"${i===0?' disabled':''}>↑</button><button class="ib" data-act="b-down"${i===n-1?' disabled':''}>↓</button><button class="ib danger${A.arm==='b'+gi?' arm':''}" data-act="b-del">${A.arm==='b'+gi?'ยืนยันลบ':'ลบ'}</button></div>
+   ${field}${hp[1]?`<label>${hp[1]}<input data-bf="extra" value="${esc(b.extra)}"></label>`:''}</div>`;
+}
+const imgSrc=s=>{s=String(s||'').trim();if(/^https:\/\//.test(s)){const m=s.match(/\/d\/([\w-]{20,})/)||s.match(/[?&]id=([\w-]{20,})/);return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`:s}return /^[\w-]{20,}$/.test(s)?`https://drive.google.com/thumbnail?id=${s}&sz=w800`:''};
+function moveIn(list,idx,dir,sameGroup){
+  let j=idx+dir;while(j>=0&&j<list.length&&!sameGroup(list[j]))j+=dir;
+  if(j<0||j>=list.length)return;const t=list[idx];list[idx]=list[j];list[j]=t;
+}
+
+/* ================= question cards ================= */
+function qCard(list,q,idx){
+  const open=A.open.has(q.id),bad=!String(q.q).trim()||q.o.some(o=>!String(o).trim()),isTest=list==='bank';
+  return `<div class="qe${open?' open':''}${bad&&!open?' bad':''}" data-list="${list}" data-id="${esc(q.id)}">
+   <div class="qh"><span class="qn">${idx+1}</span>${isTest?`<span class="badge">หน่วย ${q.u}</span>`:''}<span class="qt" data-qt>${esc(q.q||'(ข้อใหม่ ยังไม่มีคำถาม)')}</span>
+   <span class="qbtns"><button class="ib" data-act="up" aria-label="เลื่อนขึ้น">↑</button><button class="ib" data-act="down" aria-label="เลื่อนลง">↓</button><button class="ib" data-act="toggle">${open?'ปิด':'แก้ไข'}</button><button class="ib danger${A.arm===q.id?' arm':''}" data-act="del">${A.arm===q.id?'ยืนยันลบ':'ลบ'}</button></span></div>
+   ${open?`<div class="qf">${isTest?`<label>หน่วยที่<select data-f="u">${[1,2,3,4,5].map(n=>`<option value="${n}"${q.u===n?' selected':''}>หน่วยที่ ${n}</option>`).join('')}</select></label>`:''}
+    <label>คำถาม<textarea rows="2" data-f="q">${esc(q.q)}</textarea></label><div class="hint">พิมพ์ตัวเลือก 4 ข้อ แล้วเลือกวงกลมหน้าคำตอบที่ถูก</div>
+    ${q.o.map((o,j)=>`<div class="orow${q.a===j?' right':''}"><input type="radio" name="a-${esc(q.id)}" value="${j}" data-f="a"${q.a===j?' checked':''} aria-label="ตัวเลือก ${KEYS[j]} ถูก"><b>${KEYS[j]}</b><input type="text" data-f="o${j}" value="${esc(o)}" placeholder="ตัวเลือก ${KEYS[j]}"></div>`).join('')}
+    ${isTest?'':`<label>คำอธิบายเฉลย (แสดงหลังนักเรียนตอบ)<textarea rows="2" data-f="e">${esc(q.e)}</textarea></label>`}
+    ${bad?'<div class="warn">กรอกคำถามและตัวเลือกให้ครบทั้ง 4 ข้อ</div>':''}</div>`:''}</div>`;
+}
+const qList=l=>l==='bank'?A.D.bank:A.D.ex;
+const qPart=l=>l==='bank'?'test':'ex';
+
+/* ================= panel events ================= */
+panel.addEventListener('input',e=>{
+  const el=e.target,D=A.D;
+  const qe=el.closest('.qe');
+  if(qe&&el.dataset.f){const q=qList(qe.dataset.list).find(x=>x.id===qe.dataset.id);if(!q)return;const f=el.dataset.f;
+    if(f==='q'){q.q=el.value;qe.querySelector('[data-qt]').textContent=q.q||'(ข้อใหม่ ยังไม่มีคำถาม)'}else if(f==='e')q.e=el.value;else if(f[0]==='o')q.o[+f.slice(1)]=el.value;
+    markDirty(qPart(qe.dataset.list));return}
+  const be=el.closest('[data-bi]');if(be&&el.dataset.bf&&el.dataset.bf!=='type'){D.content[+be.dataset.bi][el.dataset.bf]=el.value;markDirty('content');return}
+  const we=el.closest('[data-wi]');if(we&&el.dataset.wf==='text'){D.wsq[+we.dataset.wi].text=el.value;markDirty('wsq');return}
+  const ue=el.closest('[data-ui]');if(ue&&el.dataset.uf&&el.type!=='checkbox'){const u=D.units[+ue.dataset.ui];u[el.dataset.uf]=el.type==='number'?Number(el.value):el.value;markDirty('units');return}
+  if(el.dataset.sk&&el.type!=='checkbox'){D.settings[el.dataset.sk]=el.type==='number'?Number(el.value):el.value;markDirty('settings');return}
+  if(el.id==='rosterTxt'){D.roster=parseRoster(el.value).ok;rosterInfo();markDirty('roster');return}
+  if(el.id==='q'){A.q=el.value;drawResults()}
+});
+panel.addEventListener('change',async e=>{
+  const el=e.target,D=A.D;
+  const qe=el.closest('.qe');
+  if(qe&&(el.dataset.f==='a'||el.dataset.f==='u')){const q=qList(qe.dataset.list).find(x=>x.id===qe.dataset.id);
+    if(el.dataset.f==='a'){q.a=+el.value;qe.querySelectorAll('.orow').forEach((r,j)=>r.classList.toggle('right',j===q.a))}else{q.u=+el.value;qe.querySelector('.badge').textContent='หน่วย '+q.u}
+    markDirty(qPart(qe.dataset.list));return}
+  const be=el.closest('[data-bi]');
+  if(be&&el.dataset.bf==='type'){const b=D.content[+be.dataset.bi];b.type=el.value;if(b.type==='diagram'&&!DIAGRAMS[b.content])b.content='plc-io';markDirty('content');render();return}
+  if(be&&el.dataset.bf==='content'&&el.tagName==='SELECT'){D.content[+be.dataset.bi].content=el.value;markDirty('content');return}
+  if(be&&el.matches('[data-upload]')&&el.files[0]){
+    const msg=be.querySelector('[data-upmsg]');msg.textContent='กำลังอัปโหลด…';
+    try{const f=el.files[0];let mime=f.type,b64;
+      if(f.size>1.5*1024*1024&&/jpeg|png|webp/.test(mime)){b64=await toJpeg(f,2000);mime='image/jpeg'}else b64=await toB64(f);
+      const id=await call('adminUploadImage',f.name,mime,b64);
+      D.content[+be.dataset.bi].content=id;markDirty('content');render();toast('อัปโหลดรูปแล้ว อย่าลืมกด "บันทึกข้อมูล"');
+    }catch(x){msg.textContent='อัปโหลดไม่สำเร็จ: '+x.message}
+    return}
+  const we=el.closest('[data-wi]');if(we&&el.dataset.wf==='type'){D.wsq[+we.dataset.wi].type=el.value;markDirty('wsq');return}
+  const ue=el.closest('[data-ui]');if(ue&&el.dataset.uf==='open'){D.units[+ue.dataset.ui].open=el.checked;markDirty('units');return}
+  if(el.dataset.sk&&el.type==='checkbox'){D.settings[el.dataset.sk]=el.checked;markDirty('settings');return}
+  if(el.id==='filter'){A.filter=+el.value;render()}
+  if(el.id==='room'){A.room=el.value;drawResults()}
+});
+panel.addEventListener('submit',async e=>{
+  if(e.target.id!=='pwForm')return;e.preventDefault();
+  const v=$('newPw').value;if(v.length<6){toast('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร',true);return}
+  try{await call('adminSetPassword',v);$('newPw').value='';toast('เปลี่ยนรหัสผ่านแล้ว')}catch(x){toast(x.message,true)}
+});
+panel.addEventListener('click',async e=>{
+  const D=A.D;
+  const ub=e.target.closest('[data-u]');if(ub&&ub.tagName==='BUTTON'){A.u=+ub.dataset.u;A.arm=null;render();return}
+  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
+  const qe=b.closest('.qe');
+  if(qe){const L=qList(qe.dataset.list),i=L.findIndex(x=>x.id===qe.dataset.id);if(i<0)return;const q=L[i],part=qPart(qe.dataset.list);
+    const same=qe.dataset.list==='bank'?(x=>!A.filter||x.u===A.filter):(x=>x.u===q.u);
+    if(act==='toggle'){A.open.has(q.id)?A.open.delete(q.id):A.open.add(q.id);A.arm=null}
+    if(act==='up'){moveIn(L,i,-1,same);markDirty(part)}
+    if(act==='down'){moveIn(L,i,1,same);markDirty(part)}
+    if(act==='del'){if(A.arm===q.id){L.splice(i,1);A.arm=null;markDirty(part)}else A.arm=q.id}
+    render();return}
+  if(act==='q-add'){const l=b.dataset.list;const q=l==='bank'?{id:rid('t'),u:A.filter||1,q:'',o:['','','',''],a:0}:{id:rid('e'),u:A.u,q:'',o:['','','',''],a:0,e:''};
+    qList(l).push(q);A.open.add(q.id);markDirty(qPart(l));render();const ta=panel.querySelector(`[data-id="${q.id}"] textarea[data-f="q"]`);if(ta){ta.scrollIntoView({block:'center'});ta.focus()}return}
+  const be=b.closest('[data-bi]');
+  if(be){const gi=+be.dataset.bi,bl=D.content[gi],same=x=>x.u===bl.u;
+    if(act==='b-up')moveIn(D.content,gi,-1,same);if(act==='b-down')moveIn(D.content,gi,1,same);
+    if(act==='b-del'){if(A.arm==='b'+gi){D.content.splice(gi,1);A.arm=null}else{A.arm='b'+gi;render();return}}
+    markDirty('content');render();return}
+  if(act==='add-block'){const t=$('newType').value;D.content.push({u:A.u,order:999,type:t,content:t==='diagram'?'plc-io':'',extra:''});markDirty('content');render();panel.querySelector('.blkedit:last-of-type')?.scrollIntoView({block:'center'});return}
+  const we=b.closest('[data-wi]');
+  if(we){const wi=+we.dataset.wi,x=D.wsq[wi],same=y=>y.u===x.u;
+    if(act==='w-up')moveIn(D.wsq,wi,-1,same);if(act==='w-down')moveIn(D.wsq,wi,1,same);
+    if(act==='w-del'){if(A.arm==='w'+wi){D.wsq.splice(wi,1);A.arm=null}else{A.arm='w'+wi;render();return}}
+    markDirty('wsq');render();return}
+  if(act==='w-add'){D.wsq.push({u:A.u,order:999,type:b.dataset.type,text:''});markDirty('wsq');render();return}
+  if(act==='refresh'){A.R=null;loadResults();return}
+  if(act==='csv'){try{await navigator.clipboard.writeText(csv());toast('คัดลอกแล้ว วางใน Excel หรือ Google Sheets ได้เลย')}catch(x){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้ ใช้ข้อมูลในแท็บ Results ของ Google Sheet แทน',true)}return}
+  if(act==='print'){window.print();return}
+  if(act==='pdf-summary'||act==='pdf-class'){makePdf(act==='pdf-summary'?'summary':'class',null,b);return}
+  if(act==='view'){openStudent(b.dataset.sid);return}
+  if(act==='pdf-one'){makePdf('student',b.dataset.sid,b);return}
+});
+function toB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('อ่านไฟล์ไม่ได้'));r.readAsDataURL(f)})}
+function toJpeg(file,max){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.88).split(',')[1])};img.onerror=()=>rej(new Error('อ่านไฟล์รูปไม่ได้'));img.src=url})}
+function parseRoster(t){const ok=[],bad=[];t.split('\n').forEach(l=>{const s=l.trim();if(!s)return;const parts=s.split('\t');let m;
+  if(parts.length>=2&&/^\d{4,13}$/.test(parts[0].trim()))ok.push({id:parts[0].trim(),name:parts[1].trim().replace(/\s+/g,' '),room:(parts[2]||'').trim()});
+  else if((m=s.match(/^(\d{4,13})[\s,;]+(.+)$/)))ok.push({id:m[1],name:m[2].replace(/[,;]+/g,' ').replace(/\s+/g,' ').trim(),room:''});
+  else bad.push(s)});return{ok,bad}}
+function rosterInfo(){const t=$('rosterTxt');if(!t)return;const r=parseRoster(t.value);$('rosterInfo').textContent=`อ่านได้ ${r.ok.length} คน`+(r.bad.length?` · บรรทัดที่อ่านไม่ได้ ${r.bad.length} บรรทัด เช่น: ${r.bad.slice(0,3).join(' / ')}`:'')}
+
+/* ================= results ================= */
+async function loadResults(){
+  const box=$('rbox');if(!box)return;
+  if(!A.R){box.innerHTML='<p class="note">กำลังโหลด…</p>';try{A.R=await call('adminResults')}catch(e){box.innerHTML='<div class="empty">โหลดผลคะแนนไม่สำเร็จ: '+esc(e.message)+'</div>';return}}
+  const rooms=[...new Set(A.R.students.map(s=>s.room).filter(Boolean))].sort();
+  const sel=$('room');if(sel)sel.innerHTML='<option value="">ทุกห้อง</option>'+rooms.map(r=>`<option${A.room===r?' selected':''}>${esc(r)}</option>`).join('');
+  drawResults();
+}
+function filtered(){const q=A.q.trim().toLowerCase();return A.R.students.filter(s=>(!A.room||s.room===A.room)&&(!q||s.sid.includes(q)||s.name.toLowerCase().includes(q)))}
+function drawResults(){
+  const box=$('rbox');if(!box||!A.R)return;
+  const rows=filtered(),tested=rows.filter(s=>s.test);
+  const avg=tested.length?tested.reduce((a,s)=>a+s.test.pct,0)/tested.length:0;
+  if(!rows.length){box.innerHTML='<div class="empty">'+(A.R.students.length?'ไม่พบนักเรียนที่ค้นหา':'ยังไม่มีนักเรียนในรายชื่อและยังไม่มีผลคะแนน')+'</div>';return}
+  box.innerHTML=`<p class="print-only"><b>สรุปคะแนน</b> · พิมพ์เมื่อ ${esc(thDate(new Date()))}</p><p class="note">นักเรียน ${rows.length} คน · ทำแบบทดสอบแล้ว ${tested.length} คน · ผ่านเกณฑ์ ${tested.filter(s=>s.test.pass).length} คน · คะแนนเฉลี่ย ${avg.toFixed(1)}%${A.R.active.length?` · <b>กำลังสอบอยู่ ${A.R.active.length} คน</b>`:''}</p>
+  <div class="scroll"><table class="rtable"><thead><tr><th>เลขประจำตัว</th><th>ชื่อ-นามสกุล</th><th>ห้อง</th><th>คะแนนสอบ</th><th>%</th><th>ผล</th><th>เวลาที่ใช้</th><th>ส่งเมื่อ</th>${[1,2,3,4,5].map(n=>`<th>ฝึก ${n}</th>`).join('')}<th>ใบงาน</th><th class="noprint"></th></tr></thead><tbody>`+
+  rows.map(s=>{const t=s.test,ws=Object.keys(s.ws);return `<tr><td class="mono">${esc(s.sid)}</td><td>${esc(s.name)}${s.inRoster?'':' <span class="pill">นอกรายชื่อ</span>'}</td><td>${esc(s.room)}</td><td class="num">${t?`${t.score}/${t.n}`:'–'}</td><td class="num">${t?t.pct:'–'}</td><td>${t?`<span class="pill ${t.pass?'ok':'bad'}">${t.pass?'ผ่าน':'ไม่ผ่าน'}</span>`:''}</td><td class="num">${t?fmt(t.used):''}</td><td>${t?esc(thDate(t.at)):''}</td>${[1,2,3,4,5].map(n=>`<td class="num">${s.ex[n]?`${s.ex[n].got}/${s.ex[n].n}`:'–'}</td>`).join('')}<td>${ws.length?ws.map(n=>`<span class="pill${s.ws[n].score?' ok':''}">${n}</span>`).join(' '):'–'}</td><td class="noprint"><button class="ib" data-act="view" data-sid="${esc(s.sid)}">ดู</button> <button class="ib" data-act="pdf-one" data-sid="${esc(s.sid)}">PDF</button></td></tr>`}).join('')+'</tbody></table></div>';
+}
+function csv(){const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  return [['เลขประจำตัว','ชื่อ-นามสกุล','ห้อง','คะแนนสอบ','เต็ม','ร้อยละ','ผล','เวลาที่ใช้','ส่งเมื่อ','ฝึก1','ฝึก2','ฝึก3','ฝึก4','ฝึก5','ใบงานที่ส่ง'].map(q).join(',')]
+   .concat(filtered().map(s=>{const t=s.test;return [s.sid,s.name,s.room,t?.score,t?.n,t?.pct,t?(t.pass?'ผ่าน':'ไม่ผ่าน'):'',t?fmt(t.used):'',t?thDate(t.at):'',...[1,2,3,4,5].map(n=>s.ex[n]?`${s.ex[n].got}/${s.ex[n].n}`:''),Object.keys(s.ws).join(' ')].map(q).join(',')})).join('\n')}
+async function makePdf(kind,sid,btn){
+  const old=btn.textContent;btn.disabled=true;btn.textContent='กำลังสร้าง PDF…';
+  try{const r=await call('adminMakePdf',kind,sid);showModal('สร้าง PDF เรียบร้อย',`<p>${esc(r.name)}</p><p><a class="btn pri" href="${esc(r.url)}" target="_blank" rel="noopener">เปิดไฟล์ PDF</a></p><p class="note">ไฟล์เก็บอยู่ในโฟลเดอร์ "รายงาน PDF" ใน Google Drive ของครู</p>`)}
+  catch(e){toast('สร้าง PDF ไม่สำเร็จ: '+e.message,true)}
+  btn.disabled=false;btn.textContent=old;
+}
+function showModal(title,html){$('mTitle').textContent=title;$('mBody').innerHTML=html;$('modal').hidden=false;$('mClose').focus()}
+$('mClose').addEventListener('click',()=>$('modal').hidden=true);
+function openStudent(sid){
+  const s=A.R.students.find(x=>x.sid===sid);if(!s)return;const t=s.test;
+  let h=`<p class="note">เลขประจำตัว ${esc(s.sid)}${s.room?' · ห้อง '+esc(s.room):''}</p><h3>แบบทดสอบหลังเรียน</h3>`;
+  if(t){h+=`<p>คะแนน <b>${t.score}/${t.n}</b> (${t.pct}%) · ${t.pass?'ผ่าน':'ไม่ผ่าน'} · ใช้เวลา ${fmt(t.used)} นาที · ส่งเมื่อ ${esc(thDate(t.at))}${t.auto?' · ส่งอัตโนมัติเมื่อหมดเวลา':''}${s.attempts>1?` · สอบ ${s.attempts} ครั้ง (แสดงครั้งล่าสุด)`:''}</p>
+    <div class="scroll"><table><thead><tr><th>ข้อ</th><th>คำถาม</th><th>คำตอบ</th><th>เฉลย</th><th>ผล</th></tr></thead><tbody>${(t.detail||[]).map((d,i)=>`<tr><td>${i+1}</td><td>${esc(d.q)}</td><td>${d.c===null||d.c===undefined?'(ไม่ได้ตอบ)':KEYS[d.c]+'. '+esc(d.o[d.c])}</td><td>${KEYS[d.a]}. ${esc(d.o[d.a])}</td><td>${d.c===d.a?'✓':'✗'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tools"><button class="btn ib danger" id="retest">อนุญาตให้สอบใหม่ (ลบผลสอบของคนนี้)</button></div>`}
+  else h+='<p>ยังไม่ได้ทำแบบทดสอบ</p>';
+  h+=`<h3>แบบฝึกหัด</h3><p>${[1,2,3,4,5].map(n=>`หน่วย ${n}: ${s.ex[n]?`${s.ex[n].got}/${s.ex[n].n}`:'–'}`).join(' · ')}</p><h3>ใบงาน</h3>`;
+  const ws=Object.keys(s.ws);
+  h+=ws.length?ws.map(n=>{const w=s.ws[n];return `<div class="q"><h3>ใบงานหน่วยที่ ${n} <span class="note">ส่งเมื่อ ${esc(thDate(w.at))}</span></h3><p style="white-space:pre-wrap;max-width:none">${esc(w.text)}</p>${w.files.length?`<p>${w.files.map((f,i)=>`<a class="btn" href="${esc(f)}" target="_blank" rel="noopener">เปิดรูปที่แนบ ${i+1}</a>`).join(' ')}</p>`:''}
+    <form class="fieldrow" data-grade="${w.row}"><label>คะแนน<input value="${esc(w.score)}" name="score"></label><label>ความเห็นครู (นักเรียนจะเห็น)<input value="${esc(w.comment)}" name="comment"></label><button class="btn pri" style="align-self:end">บันทึกคะแนนใบงาน</button></form></div>`}).join(''):'<p>ยังไม่ได้ส่งใบงาน</p>';
+  showModal(s.name||s.sid,h);
+  const rt=$('retest');if(rt)rt.addEventListener('click',async()=>{if(!rt.dataset.arm){rt.dataset.arm=1;rt.textContent='กดอีกครั้งเพื่อยืนยัน: ลบผลสอบทั้งหมดของคนนี้';rt.classList.add('arm');return}
+    try{await call('adminAllowRetest',s.sid);$('modal').hidden=true;A.R=null;loadResults();toast('ลบผลสอบแล้ว นักเรียนสอบใหม่ได้')}catch(x){toast(x.message,true)}});
+  $('mBody').querySelectorAll('[data-grade]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;
+    try{const sv=f.querySelector('[name=score]').value,cv=f.querySelector('[name=comment]').value;await call('adminGradeWorksheet',+f.dataset.grade,sv,cv);const w=Object.values(s.ws).find(x=>x.row===+f.dataset.grade);if(w){w.score=sv;w.comment=cv}drawResults();toast('บันทึกคะแนนใบงานแล้ว')}catch(x){toast(x.message,true)}b.disabled=false}));
+}
+
+if(!API_OK){$('err').textContent='ยังไม่ได้ใส่ลิงก์ Apps Script ในไฟล์ config.js';$('loginBtn').disabled=true}
+else if(A.t)boot();else $('pw').focus();
+}
+</script>
+</body>
+</html>
