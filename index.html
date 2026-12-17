@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>เรียนรู้ระบบคัดแยกชิ้นงาน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -265,6 +266,26 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 }
 .print-only{display:none}
 
+
+/* ---- บังคับธีมสว่าง ---- */
+.homeart svg,.diag svg,.heroart svg{font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
+:root,:root[data-theme=dark]{color-scheme:light}
+
+/* ---- หน้าต่าง I/O ---- */
+.iobtn{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;background:#16191d;color:#fff;border:0;border-radius:99px;padding:12px 18px;font:700 15px "IBM Plex Sans Thai",sans-serif;box-shadow:0 6px 20px rgba(22,25,29,.25);cursor:pointer;min-height:48px}
+.iobtn b{background:var(--yel);color:#16191d;border-radius:6px;padding:0 6px;font-family:"IBM Plex Mono",monospace}
+.iobox{width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(22,25,29,.2)}
+.iohead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.iohead h3{margin:0;font-size:18px}
+.ioclose{width:40px;height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+.iotable{width:100%;border-collapse:collapse;margin:0;font-size:15px}
+.iotable th{background:#f4f5f6;text-align:center;padding:8px 6px;border:1px solid var(--line)}
+.iotable td{padding:7px 8px;border:1px solid var(--line);text-align:center}
+.iotable td.dev{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.iotable td.in{background:#fdecec}.iotable td.out{background:#e8f6ea}
+.iotable td.empty{background:#fff;color:var(--mute)}
+.ionote{padding:10px 16px 14px;font-size:13px;color:var(--mute)}
+@media print{.iobtn{display:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
 
@@ -289,6 +310,13 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
   </form>
 </div>
 
+<div class="modal" id="ioModal" hidden role="dialog" aria-modal="true" aria-labelledby="ioTitle">
+  <div class="iobox"><div class="iohead"><h3 id="ioTitle">ตาราง I/O สถานีคัดแยกชิ้นงาน</h3><button class="ioclose" id="ioClose" aria-label="ปิด">✕</button></div>
+  <table class="iotable"><thead><tr><th>Input</th><th>Signal name</th><th>Output</th><th>Signal name</th></tr></thead><tbody id="ioBody"></tbody></table>
+  <p class="ionote">ตรงกับหน้าต่าง I/O ของสถานีจำลองใน GT SoftGOT2000 · ไม่มี X8, X9 เพราะ X และ Y ใช้เลขฐานแปด</p></div>
+</div>
+<button class="iobtn" id="ioBtn" aria-haspopup="dialog"><b>I/O</b>ตาราง I/O</button>
+
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
   <div class="mbox"><h3 id="mt">ส่งคำตอบ?</h3><p id="mtext" style="margin:0"></p>
   <div class="acts"><button class="btn" id="mNo">กลับไปทำต่อ</button><button class="btn pri" id="mYes">ส่งคำตอบ</button></div></div>
@@ -301,6 +329,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
     <a href="#k1" target="_self" data-nav="k">ใบงาน</a>
     <a href="#e1" target="_self" data-nav="e">แบบฝึกหัด / ส่งงาน</a>
     <a href="#test" target="_self" data-nav="test">แบบทดสอบ</a>
+    <a href="#" data-io>ตาราง I/O</a>
     <div class="who" id="who" hidden><span class="avatar" id="av"></span><span><b id="whoName"></b><br><small id="whoId"></small></span><button class="out" id="logout">ออกจากระบบ</button></div>
   </div>
   <div class="sub" id="sub" hidden></div>
@@ -313,27 +342,22 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
     <p class="greet" id="greet"></p>
     <h1>เรียนรู้ระบบคัดแยกชิ้นงาน</h1>
     <p class="lead" id="lead">ฝึกเขียนโปรแกรม PLC ควบคุมสถานีคัดแยกชิ้นงาน ทดสอบด้วย GX Simulator ร่วมกับ GT SoftGOT2000 ทีละใบงาน ตั้งแต่ควบคุมสายพานจนถึงคัดแยกชิ้นงาน 3 ชนิดและนับจำนวน</p>
-    <div class="homeart" role="img" aria-label="ภาพสถานีคัดแยกชิ้นงาน: สายพานลำเลียงชิ้นงาน 3 ชนิดผ่านเซนเซอร์ แล้วกระบอกสูบ 3 ตัวผลักชิ้นงานลงถาดโลหะ พลาสติกขาว และพลาสติกดำ"><svg viewBox="0 0 900 300">
+    <div class="homeart" role="img" aria-label="ภาพสถานีคัดแยกชิ้นงาน: ชิ้นงาน 3 ชนิดผ่านเซนเซอร์ Cap, Ind, Photo แล้วกระบอกสูบ 2 ตัวผลักโลหะและพลาสติกขาว ส่วนพลาสติกดำไหลไปปลายสายพาน"><svg viewBox="0 0 900 300">
         <text x="40" y="34" class="t-mute" font-size="15">ชิ้นงานเข้า →</text>
-        <!-- sensors -->
         <g><rect x="196" y="58" width="16" height="58" rx="3" fill="#9aa1a8"/><rect x="190" y="104" width="28" height="22" rx="4" fill="#2b3138"/><circle cx="204" cy="132" r="4" fill="#ff9f1a"/>
         <rect x="248" y="58" width="16" height="58" rx="3" fill="#9aa1a8"/><rect x="242" y="104" width="28" height="22" rx="4" fill="#2b3138"/><circle cx="256" cy="132" r="4" fill="#4a90e2"/>
         <rect x="300" y="58" width="16" height="58" rx="3" fill="#9aa1a8"/><rect x="294" y="104" width="28" height="22" rx="4" fill="#2b3138"/><circle cx="308" cy="132" r="4" fill="#e2603c"/>
-        <text x="256" y="46" class="t-dev" font-size="15" font-weight="700" text-anchor="middle">เซนเซอร์</text></g>
-        <!-- cylinders -->
+        <text x="256" y="24" class="t-dev" font-size="14" font-weight="700" text-anchor="middle">เซนเซอร์ตรวจชิ้นงาน</text>
+        <g font-family="IBM Plex Mono" font-size="11" font-weight="600" class="t-ink" text-anchor="middle"><text x="204" y="50">X11</text><text x="256" y="50">X7</text><text x="308" y="50">X10</text></g></g>
         <g id="cyls"></g>
-        <!-- belt -->
-        <path d="M40 150 H840 A20 20 0 0 1 840 190 H40 A20 20 0 0 1 40 150Z" fill="#2b3138"/>
-        <path class="flow" d="M40 150 H840" stroke="#7d858d" stroke-width="3" fill="none"/>
-        <circle cx="40" cy="170" r="16" fill="#4a525b" stroke="#c9ced3" stroke-width="2"/><circle cx="840" cy="170" r="16" fill="#4a525b" stroke="#c9ced3" stroke-width="2"/>
-        <!-- pieces -->
+        <path d="M40 150 H780 A20 20 0 0 1 780 190 H40 A20 20 0 0 1 40 150Z" fill="#2b3138"/>
+        <path class="flow" d="M40 150 H780" stroke="#7d858d" stroke-width="3" fill="none"/>
+        <circle cx="40" cy="170" r="16" fill="#4a525b" stroke="#c9ced3" stroke-width="2"/><circle cx="780" cy="170" r="16" fill="#4a525b" stroke="#c9ced3" stroke-width="2"/>
         <rect x="80" y="114" width="38" height="36" rx="4" fill="#b9bfc5" stroke="#6b737b" stroke-width="2"/>
         <rect x="130" y="114" width="38" height="36" rx="4" fill="#ffffff" stroke="#9aa1a8" stroke-width="2"/>
-        <rect x="430" y="114" width="38" height="36" rx="4" fill="#20252b" stroke="#000" stroke-width="2"/>
-        <!-- bins -->
+        <rect x="690" y="114" width="38" height="36" rx="4" fill="#20252b" stroke="#000" stroke-width="2"/>
         <g id="bins"></g>
-        <rect x="380" y="190" width="10" height="40" fill="#c9ced3"/><rect x="760" y="190" width="10" height="40" fill="#c9ced3"/>
-        <text x="870" y="174" class="t-dev" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="end">Y0</text>
+        <text x="780" y="128" class="t-dev" font-size="13" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">มอเตอร์ Y3/Y4</text>
       </svg></div>
   </div></header>
   <section class="band"><div class="wrap">
@@ -376,9 +400,9 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
           <defs><linearGradient id="pbg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a525b"/><stop offset="1" stop-color="#2f353c"/></linearGradient></defs>
           <rect x="16" y="80" width="112" height="170" rx="10" fill="#e6e8ea" stroke="#c9ced3" stroke-width="2"/>
           <circle cx="72" cy="128" r="24" fill="#1fa84a" stroke="#9aa1a8" stroke-width="5"/>
-          <text x="72" y="168" fill="#16191d" font-size="13" font-weight="700" text-anchor="middle">START</text>
+          <text x="72" y="168" fill="#16191d" font-size="13" font-weight="700" text-anchor="middle">S1 START</text>
           <circle cx="72" cy="202" r="24" fill="#d62828" stroke="#9aa1a8" stroke-width="5"/>
-          <text x="72" y="242" fill="#16191d" font-size="13" font-weight="700" text-anchor="middle">STOP</text>
+          <text x="72" y="242" fill="#16191d" font-size="13" font-weight="700" text-anchor="middle">S2 STOP</text>
           <text x="72" y="282" class="t-dev" font-size="15" font-weight="700" text-anchor="middle">อินพุต</text>
           <path class="flow" d="M128 128 H210" stroke="#e0a800" stroke-width="3" fill="none"/>
           <path class="flow" d="M128 202 H210" stroke="#e0a800" stroke-width="3" fill="none"/>
@@ -395,8 +419,8 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
           <circle cx="270" cy="270" r="5" fill="#ff9f1a"/><circle cx="288" cy="270" r="5" fill="#ff9f1a"/><circle cx="306" cy="270" r="5" fill="#4a5158"/><circle cx="324" cy="270" r="5" fill="#4a5158"/>
           <path class="flow" d="M360 110 H440" stroke="#15a046" stroke-width="3" fill="none"/>
           <path class="flow" d="M360 220 H418" stroke="#15a046" stroke-width="3" fill="none"/>
-          <text x="398" y="102" class="t-ink" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">Y0</text>
-          <text x="388" y="212" class="t-ink" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">Y1 Y2</text>
+          <text x="398" y="102" class="t-ink" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">Y3/Y4</text>
+          <text x="388" y="212" class="t-ink" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">Y0–Y2</text>
           <circle cx="474" cy="110" r="32" fill="#e6e8ea" stroke="#9aa1a8" stroke-width="3"/>
           <text x="474" y="118" fill="#16191d" font-size="22" font-weight="700" text-anchor="middle">M</text>
           <rect x="420" y="160" width="124" height="14" rx="7" fill="#2b3138"/>
@@ -447,7 +471,7 @@ function diagram(key,cap){
   if(key==='plc-io')return `<div class="diag" role="img" aria-label="${esc(cap)}">${$('d-plc-io').innerHTML}</div>`;
   if(key==='symbols')return (cap?`<h3>${esc(cap)}</h3>`:'')+$('d-symbols').innerHTML;
   if(key==='scan')return `<div class="scan" data-scan><div><b>1. อ่านอินพุต</b><span>ตรวจว่าปุ่มหรือเซนเซอร์ตัวไหนทำงาน แล้วเก็บสถานะ X ไว้</span></div><div><b>2. ประมวลผลโปรแกรม</b><span>ทำงานตาม Ladder ทีละบรรทัด จากบนลงล่าง ซ้ายไปขวา</span></div><div><b>3. ส่งค่าเอาต์พุต</b><span>อัปเดตสถานะ Y ไปยังมอเตอร์และหลอดไฟ</span></div></div><div class="loop">↻ เมื่อจบขั้นที่ 3 จะกลับไปเริ่มขั้นที่ 1 ใหม่ทันที วนซ้ำตลอดเวลาที่ PLC อยู่ในโหมด RUN</div>`;
-  if(key==='sorting')return `<div class="diag">${sortingSvg()}</div>`;
+  if(key==='sorting')return `<div class="diag" role="img" aria-label="${esc(cap||'สถานีคัดแยกชิ้นงาน')}">${document.querySelector('.homeart').innerHTML.replace(/ id="[^"]*"/g,'')}</div>`+(cap?`<p class="note" style="margin-top:6px">${esc(cap)}</p>`:'');
   return '';
 }
 function block(b,num){
@@ -470,13 +494,15 @@ function block(b,num){
   return '';
 }
 function sortingSvg(){
-  const cyl=[420,560,700].map((x,i)=>`<rect x="${x-26}" y="40" width="52" height="58" rx="6" fill="#c9ced3" stroke="#9aa1a8" stroke-width="2"/><rect x="${x-5}" y="98" width="10" height="${i===1?30:14}" fill="#7d858d"/><rect x="${x-18}" y="${i===1?126:110}" width="36" height="8" rx="2" fill="#4a525b"/><text x="${x}" y="30" class="t-dev" font-size="14" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">Y${i+1}</text>`).join('');
-  const bins=[['โลหะ','#b9bfc5',420],['พลาสติกขาว','#ffffff',560],['พลาสติกดำ','#20252b',700]].map(([n,c,x])=>`<path d="M${x-44} 214 L${x+44} 214 L${x+36} 270 L${x-36} 270Z" fill="var(--panel)" stroke="#9aa1a8" stroke-width="2"/><rect x="${x-12}" y="236" width="24" height="22" rx="3" fill="${c}" stroke="#6b737b" stroke-width="1.5"/><text x="${x}" y="292" class="t-ink" font-size="15" font-weight="700" text-anchor="middle">${n}</text>`).join('');
+  const cyl=[[420,'Y5 Sol-1',0],[600,'Y6 Sol-2',1]].map(([x,lb,ext])=>`<rect x="${x-26}" y="40" width="52" height="58" rx="6" fill="#c9ced3" stroke="#9aa1a8" stroke-width="2"/><rect x="${x-5}" y="98" width="10" height="${ext?30:14}" fill="#7d858d"/><rect x="${x-18}" y="${ext?126:110}" width="36" height="8" rx="2" fill="#4a525b"/><text x="${x}" y="30" class="t-dev" font-size="13" font-family="IBM Plex Mono" font-weight="600" text-anchor="middle">${lb}</text>`).join('')+`<rect x="581" y="114" width="38" height="36" rx="4" fill="#ffffff" stroke="#9aa1a8" stroke-width="2"/>`;
+  const bins=[['โลหะ','#b9bfc5',420],['พลาสติกขาว','#ffffff',600],['พลาสติกดำ','#20252b',840]].map(([n,c,x])=>`<path d="M${x-44} 214 L${x+44} 214 L${x+36} 270 L${x-36} 270Z" fill="var(--panel)" stroke="#9aa1a8" stroke-width="2"/><rect x="${x-12}" y="236" width="24" height="22" rx="3" fill="${c}" stroke="#6b737b" stroke-width="1.5"/><text x="${x}" y="292" class="t-ink" font-size="15" font-weight="700" text-anchor="middle">${n}</text>`).join('');
   return {cyl,bins};
 }
 
 /* ================= build pages ================= */
 function buildPages(){
+  const s=sortingSvg();const hs=document.querySelector('.homeart svg');
+  if(hs){hs.querySelector('#cyls').innerHTML=s.cyl;hs.querySelector('#bins').innerHTML=s.bins}
   const pages=[];
   P.units.forEach(u=>{
     const blocks=P.content.filter(b=>b.u===u.n);
@@ -501,8 +527,7 @@ function buildPages(){
   });
   $('dyn').innerHTML=pages.join('');
   P.units.forEach(u=>{if(P.exercises.some(q=>q.u===u.n))renderQuiz(u.n)});
-  const s=sortingSvg();const hs=document.querySelector('.homeart svg');
-  if(hs){hs.querySelector('#cyls').innerHTML=s.cyl;hs.querySelector('#bins').innerHTML=s.bins}
+
   $('foot').textContent=[P.settings.courseName,P.settings.schoolName].filter(Boolean).join(' · ')||'เรียนรู้ระบบคัดแยกชิ้นงาน';
 }
 function renderHome(){
@@ -682,6 +707,18 @@ function showResult(r){
   const ag=$('tAgain');if(ag)ag.addEventListener('click',()=>{$('tDone').hidden=true;$('tIntro').hidden=false;renderTestIntro();scrollTo(0,0)});
   scrollTo(0,0);
 }
+
+/* ================= หน้าต่าง I/O ================= */
+const IO_TABLE=[['X0','S1','Y0','L1'],['X1','S2','Y1','L2'],['X2','S3','Y2','L3'],['X3','Reed_1','Y3','B-Y1 (FW)'],['X4','Reed_2','Y4','B-Y2 (RV)'],['X5','Reed_3','Y5','B-Y3 (Sol-1)'],['X6','Reed_4','Y6','B-Y4 (Sol-2)'],['X7','Ind','Y7',''],['X10','Photo','Y10',''],['X11','Cap','Y11',''],['X12','','Y12',''],['X13','','Y13',''],['X14','','Y14','']];
+$('ioBody').innerHTML=IO_TABLE.map(([x,xn,y,yn])=>`<tr><td class="dev ${xn?'in':'empty'}">${x}</td><td class="${xn?'in':'empty'}">${esc(xn)}</td><td class="dev ${yn?'out':'empty'}">${y}</td><td class="${yn?'out':'empty'}">${esc(yn)}</td></tr>`).join('');
+let ioLast=null;
+const ioOpen=()=>{ioLast=document.activeElement;$('ioModal').hidden=false;$('ioClose').focus()};
+const ioShut=()=>{$('ioModal').hidden=true;if(ioLast)ioLast.focus()};
+$('ioBtn').addEventListener('click',ioOpen);
+document.querySelector('[data-io]').addEventListener('click',e=>{e.preventDefault();ioOpen()});
+$('ioClose').addEventListener('click',ioShut);
+$('ioModal').addEventListener('click',e=>{if(e.target.id==='ioModal')ioShut()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ioModal').hidden)ioShut()});
 
 /* ================= start ================= */
 const PUBKEY='plc-pub-v1';
