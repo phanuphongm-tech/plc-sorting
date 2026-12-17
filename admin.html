@@ -298,7 +298,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
   <div id="app" hidden>
     <div class="savebar" id="savebar"><span class="msg" id="saveMsg">ข้อมูลเป็นปัจจุบัน</span><button class="btn" id="btnReload">โหลดข้อมูลใหม่</button><button class="btn pri" id="btnSave" disabled>บันทึกข้อมูล</button></div>
     <div class="atabs" role="tablist">
-      <button data-tab="results">ผลคะแนนและใบงาน</button><button data-tab="content">ใบความรู้</button><button data-tab="wsq">ใบงาน (คำถาม)</button><button data-tab="ex">แบบฝึกหัด</button><button data-tab="test">ข้อสอบ</button><button data-tab="units">หน่วย</button><button data-tab="roster">รายชื่อนักเรียน</button><button data-tab="settings">ตั้งค่า</button>
+      <button data-tab="results">ผลคะแนนและใบงาน</button><button data-tab="content">เนื้อหาใบงาน</button><button data-tab="wsq">คำถามส่งงาน</button><button data-tab="ex">แบบฝึกหัด</button><button data-tab="test">ข้อสอบ</button><button data-tab="units">รายการใบงาน</button><button data-tab="roster">รายชื่อนักเรียน</button><button data-tab="settings">ตั้งค่า</button>
     </div>
     <div id="panel"></div>
   </div>
@@ -327,7 +327,7 @@ async function api(fn,...args){
 }
 let toastT;
 function toast(msg,bad){const t=$('toast');t.textContent=msg;t.className='toast'+(bad?' bad':'');t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,bad?7000:3500)}
-const PARTS={content:'ใบความรู้',wsq:'ใบงาน',ex:'แบบฝึกหัด',test:'ข้อสอบ',units:'หน่วย',roster:'รายชื่อนักเรียน',settings:'ตั้งค่า'};
+const PARTS={content:'เนื้อหาใบงาน',wsq:'คำถามส่งงาน',ex:'แบบฝึกหัด',test:'ข้อสอบ',units:'รายการใบงาน',roster:'รายชื่อนักเรียน',settings:'ตั้งค่า'};
 const TYPES={heading:'หัวข้อ',text:'ข้อความ',list:'รายการ (บรรทัดละข้อ)',steps:'ขั้นตอน (เรียงเลข)',image:'รูปภาพ',video:'คลิป YouTube',callout:'กล่องเน้น',code:'โค้ด / คำสั่ง',table:'ตาราง',diagram:'แผนผังสำเร็จรูป'};
 const DIAGRAMS={'plc-io':'แผนผัง ปุ่มกด → PLC → เอาต์พุต','scan':'วงรอบการสแกน 3 ขั้น','symbols':'ตารางสัญลักษณ์ Ladder พื้นฐาน','sorting':'ภาพสถานีคัดแยกชิ้นงาน'};
 const HELP={heading:['ข้อความหัวข้อ',''],text:['ข้อความ (ใช้ **ตัวหนา** และ `โค้ด` ได้)',''],list:['รายการ บรรทัดละ 1 ข้อ','หัวเรื่องของรายการ (ไม่บังคับ)'],steps:['ขั้นตอน บรรทัดละ 1 ขั้น','หัวเรื่อง (ไม่บังคับ)'],image:['รหัสไฟล์ Google Drive หรือลิงก์รูป https://','คำอธิบายภาพ'],video:['ลิงก์หรือรหัส YouTube','ชื่อคลิป'],callout:['ข้อความในกล่อง','คำนำ เช่น จำไว้ / ระวัง'],code:['โค้ดหรือคำสั่ง','หัวเรื่อง (ไม่บังคับ)'],table:['แถวละบรรทัด แยกช่องด้วย | แถวแรกเป็นหัวตาราง','หัวเรื่องตาราง (ไม่บังคับ)'],diagram:['',"หัวเรื่อง/คำอธิบาย (ไม่บังคับ)"]};
@@ -379,41 +379,41 @@ function validate(){
 /* ================= tabs ================= */
 document.querySelector('.atabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;A.tab=b.dataset.tab;A.arm=null;render()});
 const panel=$('panel');
-function unitBtns(cnt){return `<div class="tools">${A.D.units.map(u=>`<button class="btn${A.u===u.n?' pri':''}" data-u="${u.n}">หน่วย ${u.n}${cnt?` (${cnt(u.n)})`:''}</button>`).join('')}</div>`}
+function unitBtns(cnt){return `<div class="tools">${A.D.units.map(u=>`<button class="btn${A.u===u.n?' pri':''}" data-u="${u.n}">ใบงาน ${u.n}${cnt?` (${cnt(u.n)})`:''}</button>`).join('')}</div>`}
 function render(){
   document.querySelectorAll('.atabs button').forEach(b=>b.classList.toggle('cur',b.dataset.tab===A.tab));
   const D=A.D;let h='';
   if(A.tab==='results'){h=`<h2>ผลคะแนนและใบงาน</h2><div class="tools"><input id="q" placeholder="ค้นหาชื่อหรือเลขประจำตัว" value="${esc(A.q)}"><select id="room"><option value="">ทุกห้อง</option></select><button class="btn" data-act="refresh">รีเฟรช</button><button class="btn" data-act="csv">คัดลอกเป็น CSV</button><button class="btn" data-act="print">พิมพ์ตารางนี้</button><button class="btn" data-act="pdf-summary">PDF สรุปทั้งห้อง</button><button class="btn" data-act="pdf-class">PDF รายบุคคลทั้งห้อง</button></div><div id="rbox"><p class="note">กำลังโหลด…</p></div>`}
   if(A.tab==='content'){
     const list=D.content.filter(b=>b.u===A.u);
-    h=`<h2>ใบความรู้</h2><p class="note">แต่ละหน่วยประกอบด้วย "บล็อก" เรียงจากบนลงล่าง จะแทรกรูป คลิป หรือข้อความตรงไหนก็เพิ่มบล็อกแล้วเลื่อนขึ้นลงได้ เสร็จแล้วกด "บันทึกข้อมูล" ด้านบน</p>${unitBtns(n=>D.content.filter(b=>b.u===n).length)}
-    <div class="tools"><a class="btn" href="${esc(D.links.web||'index.html')}#k${A.u}" target="_blank" rel="noopener">ดูหน้านักเรียน หน่วย ${A.u}</a></div>
-    ${list.length?list.map((b,i)=>blockEditor(b,i,list.length)).join(''):'<div class="empty">ยังไม่มีเนื้อหาในหน่วยนี้</div>'}
-    <div class="tools" style="margin-top:12px"><select id="newType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn pri" data-act="add-block">+ เพิ่มบล็อกท้ายหน่วย ${A.u}</button></div>`;
+    h=`<h2>เนื้อหาใบงาน</h2><p class="note">แต่ละใบงานประกอบด้วย "บล็อก" เรียงจากบนลงล่าง จะแทรกรูป คลิป หรือข้อความตรงไหนก็เพิ่มบล็อกแล้วเลื่อนขึ้นลงได้ เสร็จแล้วกด "บันทึกข้อมูล" ด้านบน</p>${unitBtns(n=>D.content.filter(b=>b.u===n).length)}
+    <div class="tools"><a class="btn" href="${esc(D.links.web||'index.html')}#k${A.u}" target="_blank" rel="noopener">ดูหน้านักเรียน ใบงานที่ ${A.u}</a></div>
+    ${list.length?list.map((b,i)=>blockEditor(b,i,list.length)).join(''):'<div class="empty">ยังไม่มีเนื้อหาในใบงานนี้</div>'}
+    <div class="tools" style="margin-top:12px"><select id="newType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn pri" data-act="add-block">+ เพิ่มบล็อกท้ายใบงานที่ ${A.u}</button></div>`;
   }
   if(A.tab==='wsq'){
     const list=D.wsq.filter(x=>x.u===A.u);
-    h=`<h2>ใบงาน (ขั้นตอนและคำถาม)</h2><p class="note">ชนิด <b>ขั้นตอน</b> = คำสั่งให้ปฏิบัติ (ไม่ต้องตอบ) · <b>คำถามพิมพ์ตอบ</b> = ช่องพิมพ์คำตอบ · <b>แนบรูป</b> = ให้นักเรียนอัปโหลดภาพหน้าจอ</p>${unitBtns(n=>D.wsq.filter(x=>x.u===n).length)}
-    ${list.length?list.map((x,i)=>`<div class="blkedit" data-wi="${D.wsq.indexOf(x)}"><div class="row1"><span class="qn">${i+1}</span><select data-wf="type"><option value="step"${x.type==='step'?' selected':''}>ขั้นตอน</option><option value="text"${x.type==='text'?' selected':''}>คำถามพิมพ์ตอบ</option><option value="image"${x.type==='image'?' selected':''}>แนบรูป</option></select><span style="flex:1"></span><button class="ib" data-act="w-up">↑</button><button class="ib" data-act="w-down">↓</button><button class="ib danger${A.arm==='w'+D.wsq.indexOf(x)?' arm':''}" data-act="w-del">${A.arm==='w'+D.wsq.indexOf(x)?'ยืนยันลบ':'ลบ'}</button></div><textarea data-wf="text" rows="2">${esc(x.text)}</textarea></div>`).join(''):'<div class="empty">ยังไม่มีใบงานในหน่วยนี้</div>'}
+    h=`<h2>คำถามส่งงาน (ขั้นตอนและคำถาม)</h2><p class="note">ชนิด <b>ขั้นตอน</b> = คำสั่งให้ปฏิบัติ (ไม่ต้องตอบ) · <b>คำถามพิมพ์ตอบ</b> = ช่องพิมพ์คำตอบ · <b>แนบรูป</b> = ให้นักเรียนอัปโหลดภาพหน้าจอ</p>${unitBtns(n=>D.wsq.filter(x=>x.u===n).length)}
+    ${list.length?list.map((x,i)=>`<div class="blkedit" data-wi="${D.wsq.indexOf(x)}"><div class="row1"><span class="qn">${i+1}</span><select data-wf="type"><option value="step"${x.type==='step'?' selected':''}>ขั้นตอน</option><option value="text"${x.type==='text'?' selected':''}>คำถามพิมพ์ตอบ</option><option value="image"${x.type==='image'?' selected':''}>แนบรูป</option></select><span style="flex:1"></span><button class="ib" data-act="w-up">↑</button><button class="ib" data-act="w-down">↓</button><button class="ib danger${A.arm==='w'+D.wsq.indexOf(x)?' arm':''}" data-act="w-del">${A.arm==='w'+D.wsq.indexOf(x)?'ยืนยันลบ':'ลบ'}</button></div><textarea data-wf="text" rows="2">${esc(x.text)}</textarea></div>`).join(''):'<div class="empty">ยังไม่มีคำถามส่งงานในใบงานนี้</div>'}
     <div class="tools" style="margin-top:12px"><button class="btn" data-act="w-add" data-type="step">+ ขั้นตอน</button><button class="btn" data-act="w-add" data-type="text">+ คำถามพิมพ์ตอบ</button><button class="btn" data-act="w-add" data-type="image">+ แนบรูป</button></div>`;
   }
   if(A.tab==='test'){
     const cnt=[1,2,3,4,5].map(n=>D.bank.filter(x=>x.u===n).length);
     const list=D.bank.map((q,i)=>[q,i]).filter(([q])=>!A.filter||q.u===A.filter);
-    h=`<h2>คลังข้อสอบ <span class="note">ทั้งหมด ${D.bank.length} ข้อ · ${cnt.map((c,i)=>`หน่วย ${i+1}: ${c}`).join(' · ')}</span></h2>
+    h=`<h2>คลังข้อสอบ <span class="note">ทั้งหมด ${D.bank.length} ข้อ · ${cnt.map((c,i)=>`ใบงาน ${i+1}: ${c}`).join(' · ')}</span></h2>
     <p class="note">ตั้งเวลา เกณฑ์ผ่าน จำนวนข้อที่สุ่ม และการแสดงเฉลย ได้ที่แท็บ "ตั้งค่า"</p>
-    <div class="tools"><select id="filter"><option value="0">แสดงทุกหน่วย</option>${[1,2,3,4,5].map(n=>`<option value="${n}"${A.filter===n?' selected':''}>หน่วยที่ ${n}</option>`).join('')}</select><button class="btn pri" data-act="q-add" data-list="bank">+ เพิ่มข้อสอบใหม่</button></div>
+    <div class="tools"><select id="filter"><option value="0">แสดงทุกใบงาน</option>${[1,2,3,4,5].map(n=>`<option value="${n}"${A.filter===n?' selected':''}>ใบงานที่ ${n}</option>`).join('')}</select><button class="btn pri" data-act="q-add" data-list="bank">+ เพิ่มข้อสอบใหม่</button></div>
     ${list.length?list.map(([q,i])=>qCard('bank',q,i)).join(''):'<div class="empty">ยังไม่มีข้อสอบ</div>'}
     <div class="tools" style="margin-top:12px"><button class="btn" data-act="q-add" data-list="bank">+ เพิ่มข้อสอบใหม่</button></div>`;
   }
   if(A.tab==='ex'){
     const list=D.ex.filter(q=>q.u===A.u);
-    h=`<h2>แบบฝึกหัดรายหน่วย</h2><p class="note">แบบฝึกหัดเฉลยทันทีหลังนักเรียนตอบ และแสดงคำอธิบายเฉลย ไม่จับเวลา</p>${unitBtns(n=>D.ex.filter(q=>q.u===n).length)}
-    ${list.length?list.map((q,i)=>qCard('ex',q,i)).join(''):'<div class="empty">ยังไม่มีแบบฝึกหัดในหน่วยนี้</div>'}
-    <div class="tools" style="margin-top:12px"><button class="btn pri" data-act="q-add" data-list="ex">+ เพิ่มข้อใหม่ในหน่วยที่ ${A.u}</button></div>`;
+    h=`<h2>แบบฝึกหัดรายใบงาน</h2><p class="note">แบบฝึกหัดเฉลยทันทีหลังนักเรียนตอบ และแสดงคำอธิบายเฉลย ไม่จับเวลา</p>${unitBtns(n=>D.ex.filter(q=>q.u===n).length)}
+    ${list.length?list.map((q,i)=>qCard('ex',q,i)).join(''):'<div class="empty">ยังไม่มีแบบฝึกหัดในใบงานนี้</div>'}
+    <div class="tools" style="margin-top:12px"><button class="btn pri" data-act="q-add" data-list="ex">+ เพิ่มข้อใหม่ในใบงานที่ ${A.u}</button></div>`;
   }
   if(A.tab==='units'){
-    h=`<h2>หน่วยการเรียนรู้</h2>`+D.units.map((u,i)=>`<div class="ucard" data-ui="${i}"><h3>หน่วยที่ ${u.n}</h3><label>ชื่อหน่วย<input data-uf="title" value="${esc(u.title)}"></label><label>คำอธิบายสั้น<input data-uf="desc" value="${esc(u.desc)}"></label><div class="fieldrow"><label>เวลาเรียน (นาที)<input type="number" min="0" data-uf="minutes" value="${u.minutes||''}"></label><label class="ck" style="display:flex;align-self:end"><input type="checkbox" data-uf="open"${u.open?' checked':''}>เปิดให้เรียน (ป้าย "พร้อมเรียน")</label></div></div>`).join('');
+    h=`<h2>รายการใบงาน</h2>`+D.units.map((u,i)=>`<div class="ucard" data-ui="${i}"><h3>ใบงานที่ ${u.n}</h3><label>ชื่อใบงาน<input data-uf="title" value="${esc(u.title)}"></label><label>คำอธิบายสั้น<input data-uf="desc" value="${esc(u.desc)}"></label><div class="fieldrow"><label>เวลาเรียน (นาที)<input type="number" min="0" data-uf="minutes" value="${u.minutes||''}"></label><label class="ck" style="display:flex;align-self:end"><input type="checkbox" data-uf="open"${u.open?' checked':''}>เปิดให้เรียน (ป้าย "พร้อมเรียน")</label></div></div>`).join('');
   }
   if(A.tab==='roster'){
     h=`<h2>รายชื่อนักเรียน</h2><p class="note">วาง บรรทัดละ 1 คน: <code>เลขประจำตัว ชื่อ นามสกุล</code> หรือคัดลอก 3 คอลัมน์ (เลขประจำตัว, ชื่อ-สกุล, ห้อง) จาก Excel มาวางได้เลย ถ้าต้องการให้เข้าได้เฉพาะคนในรายชื่อ ให้เปิดที่แท็บ "ตั้งค่า"</p>
@@ -454,9 +454,9 @@ function moveIn(list,idx,dir,sameGroup){
 function qCard(list,q,idx){
   const open=A.open.has(q.id),bad=!String(q.q).trim()||q.o.some(o=>!String(o).trim()),isTest=list==='bank';
   return `<div class="qe${open?' open':''}${bad&&!open?' bad':''}" data-list="${list}" data-id="${esc(q.id)}">
-   <div class="qh"><span class="qn">${idx+1}</span>${isTest?`<span class="badge">หน่วย ${q.u}</span>`:''}<span class="qt" data-qt>${esc(q.q||'(ข้อใหม่ ยังไม่มีคำถาม)')}</span>
+   <div class="qh"><span class="qn">${idx+1}</span>${isTest?`<span class="badge">ใบงาน ${q.u}</span>`:''}<span class="qt" data-qt>${esc(q.q||'(ข้อใหม่ ยังไม่มีคำถาม)')}</span>
    <span class="qbtns"><button class="ib" data-act="up" aria-label="เลื่อนขึ้น">↑</button><button class="ib" data-act="down" aria-label="เลื่อนลง">↓</button><button class="ib" data-act="toggle">${open?'ปิด':'แก้ไข'}</button><button class="ib danger${A.arm===q.id?' arm':''}" data-act="del">${A.arm===q.id?'ยืนยันลบ':'ลบ'}</button></span></div>
-   ${open?`<div class="qf">${isTest?`<label>หน่วยที่<select data-f="u">${[1,2,3,4,5].map(n=>`<option value="${n}"${q.u===n?' selected':''}>หน่วยที่ ${n}</option>`).join('')}</select></label>`:''}
+   ${open?`<div class="qf">${isTest?`<label>ใบงานที่<select data-f="u">${[1,2,3,4,5].map(n=>`<option value="${n}"${q.u===n?' selected':''}>ใบงานที่ ${n}</option>`).join('')}</select></label>`:''}
     <label>คำถาม<textarea rows="2" data-f="q">${esc(q.q)}</textarea></label><div class="hint">พิมพ์ตัวเลือก 4 ข้อ แล้วเลือกวงกลมหน้าคำตอบที่ถูก</div>
     ${q.o.map((o,j)=>`<div class="orow${q.a===j?' right':''}"><input type="radio" name="a-${esc(q.id)}" value="${j}" data-f="a"${q.a===j?' checked':''} aria-label="ตัวเลือก ${KEYS[j]} ถูก"><b>${KEYS[j]}</b><input type="text" data-f="o${j}" value="${esc(o)}" placeholder="ตัวเลือก ${KEYS[j]}"></div>`).join('')}
     ${isTest?'':`<label>คำอธิบายเฉลย (แสดงหลังนักเรียนตอบ)<textarea rows="2" data-f="e">${esc(q.e)}</textarea></label>`}
@@ -483,7 +483,7 @@ panel.addEventListener('change',async e=>{
   const el=e.target,D=A.D;
   const qe=el.closest('.qe');
   if(qe&&(el.dataset.f==='a'||el.dataset.f==='u')){const q=qList(qe.dataset.list).find(x=>x.id===qe.dataset.id);
-    if(el.dataset.f==='a'){q.a=+el.value;qe.querySelectorAll('.orow').forEach((r,j)=>r.classList.toggle('right',j===q.a))}else{q.u=+el.value;qe.querySelector('.badge').textContent='หน่วย '+q.u}
+    if(el.dataset.f==='a'){q.a=+el.value;qe.querySelectorAll('.orow').forEach((r,j)=>r.classList.toggle('right',j===q.a))}else{q.u=+el.value;qe.querySelector('.badge').textContent='ใบงาน '+q.u}
     markDirty(qPart(qe.dataset.list));return}
   const be=el.closest('[data-bi]');
   if(be&&el.dataset.bf==='type'){const b=D.content[+be.dataset.bi];b.type=el.value;if(b.type==='diagram'&&!DIAGRAMS[b.content])b.content='plc-io';markDirty('content');render();return}
@@ -584,9 +584,9 @@ function openStudent(sid){
     <div class="scroll"><table><thead><tr><th>ข้อ</th><th>คำถาม</th><th>คำตอบ</th><th>เฉลย</th><th>ผล</th></tr></thead><tbody>${(t.detail||[]).map((d,i)=>`<tr><td>${i+1}</td><td>${esc(d.q)}</td><td>${d.c===null||d.c===undefined?'(ไม่ได้ตอบ)':KEYS[d.c]+'. '+esc(d.o[d.c])}</td><td>${KEYS[d.a]}. ${esc(d.o[d.a])}</td><td>${d.c===d.a?'✓':'✗'}</td></tr>`).join('')}</tbody></table></div>
     <div class="tools"><button class="btn ib danger" id="retest">อนุญาตให้สอบใหม่ (ลบผลสอบของคนนี้)</button></div>`}
   else h+='<p>ยังไม่ได้ทำแบบทดสอบ</p>';
-  h+=`<h3>แบบฝึกหัด</h3><p>${[1,2,3,4,5].map(n=>`หน่วย ${n}: ${s.ex[n]?`${s.ex[n].got}/${s.ex[n].n}`:'–'}`).join(' · ')}</p><h3>ใบงาน</h3>`;
+  h+=`<h3>แบบฝึกหัด</h3><p>${[1,2,3,4,5].map(n=>`ใบงาน ${n}: ${s.ex[n]?`${s.ex[n].got}/${s.ex[n].n}`:'–'}`).join(' · ')}</p><h3>ใบงาน</h3>`;
   const ws=Object.keys(s.ws);
-  h+=ws.length?ws.map(n=>{const w=s.ws[n];return `<div class="q"><h3>ใบงานหน่วยที่ ${n} <span class="note">ส่งเมื่อ ${esc(thDate(w.at))}</span></h3><p style="white-space:pre-wrap;max-width:none">${esc(w.text)}</p>${w.files.length?`<p>${w.files.map((f,i)=>`<a class="btn" href="${esc(f)}" target="_blank" rel="noopener">เปิดรูปที่แนบ ${i+1}</a>`).join(' ')}</p>`:''}
+  h+=ws.length?ws.map(n=>{const w=s.ws[n];return `<div class="q"><h3>ใบงานที่ ${n} <span class="note">ส่งเมื่อ ${esc(thDate(w.at))}</span></h3><p style="white-space:pre-wrap;max-width:none">${esc(w.text)}</p>${w.files.length?`<p>${w.files.map((f,i)=>`<a class="btn" href="${esc(f)}" target="_blank" rel="noopener">เปิดรูปที่แนบ ${i+1}</a>`).join(' ')}</p>`:''}
     <form class="fieldrow" data-grade="${w.row}"><label>คะแนน<input value="${esc(w.score)}" name="score"></label><label>ความเห็นครู (นักเรียนจะเห็น)<input value="${esc(w.comment)}" name="comment"></label><button class="btn pri" style="align-self:end">บันทึกคะแนนใบงาน</button></form></div>`}).join(''):'<p>ยังไม่ได้ส่งใบงาน</p>';
   showModal(s.name||s.sid,h);
   const rt=$('retest');if(rt)rt.addEventListener('click',async()=>{if(!rt.dataset.arm){rt.dataset.arm=1;rt.textContent='กดอีกครั้งเพื่อยืนยัน: ลบผลสอบทั้งหมดของคนนี้';rt.classList.add('arm');return}

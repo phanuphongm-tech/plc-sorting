@@ -298,8 +298,8 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
   <div class="topin">
     <a class="brand" href="#home" target="_self"><span class="logo"></span>เรียนรู้ระบบคัดแยกชิ้นงาน</a>
     <a href="#home" target="_self" data-nav="home">หน้าแรก</a>
-    <a href="#k1" target="_self" data-nav="k">ใบความรู้</a>
-    <a href="#e1" target="_self" data-nav="e">แบบฝึกหัด</a>
+    <a href="#k1" target="_self" data-nav="k">ใบงาน</a>
+    <a href="#e1" target="_self" data-nav="e">แบบฝึกหัด / ส่งงาน</a>
     <a href="#test" target="_self" data-nav="test">แบบทดสอบ</a>
     <div class="who" id="who" hidden><span class="avatar" id="av"></span><span><b id="whoName"></b><br><small id="whoId"></small></span><button class="out" id="logout">ออกจากระบบ</button></div>
   </div>
@@ -312,7 +312,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
   <header class="hero band"><div class="wrap">
     <p class="greet" id="greet"></p>
     <h1>เรียนรู้ระบบคัดแยกชิ้นงาน</h1>
-    <p class="lead" id="lead">การเขียนโปรแกรม PLC ควบคุมระบบคัดแยกชิ้นงานร่วมกับโปรแกรมจำลองการทำงาน GT SoftGOT2000 เรียนด้วยตนเองทีละหน่วย จากสายพานลำเลียงจนถึงการคัดแยกชิ้นงาน 3 ชนิด</p>
+    <p class="lead" id="lead">ฝึกเขียนโปรแกรม PLC ควบคุมสถานีคัดแยกชิ้นงาน ทดสอบด้วย GX Simulator ร่วมกับ GT SoftGOT2000 ทีละใบงาน ตั้งแต่ควบคุมสายพานจนถึงคัดแยกชิ้นงาน 3 ชนิดและนับจำนวน</p>
     <div class="homeart" role="img" aria-label="ภาพสถานีคัดแยกชิ้นงาน: สายพานลำเลียงชิ้นงาน 3 ชนิดผ่านเซนเซอร์ แล้วกระบอกสูบ 3 ตัวผลักชิ้นงานลงถาดโลหะ พลาสติกขาว และพลาสติกดำ"><svg viewBox="0 0 900 300">
         <text x="40" y="34" class="t-mute" font-size="15">ชิ้นงานเข้า →</text>
         <!-- sensors -->
@@ -337,11 +337,11 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
       </svg></div>
   </div></header>
   <section class="band"><div class="wrap">
-    <h2>เลือกหน่วยการเรียนรู้</h2>
-    <p>เรียนตามลำดับ อ่านใบความรู้ก่อน แล้วทำแบบฝึกหัดและใบงานของหน่วยนั้น เมื่อเรียนครบทุกหน่วยแล้วจึงทำแบบทดสอบ</p>
+    <h2>เลือกใบงาน</h2>
+    <p>ทำตามลำดับ แต่ละใบงานต่อยอดโปรแกรมจากใบงานก่อนหน้า ศึกษาโปรแกรมตัวอย่าง ทำแบบฝึกหัด แล้วส่งผลงาน เมื่อครบ 5 ใบงานจึงทำแบบทดสอบ</p>
     <div class="units" id="units"></div>
     <div class="testcard">
-      <div><h2>แบบทดสอบหลังเรียน</h2><p>ครอบคลุมเนื้อหาทั้ง 5 หน่วย ระบบจับเวลาและส่งคำตอบอัตโนมัติเมื่อหมดเวลา</p><div class="facts" id="testFacts"></div></div>
+      <div><h2>แบบทดสอบหลังเรียน</h2><p>ครอบคลุมทั้ง 5 ใบงาน ระบบจับเวลาและส่งคำตอบอัตโนมัติเมื่อหมดเวลา</p><div class="facts" id="testFacts"></div></div>
       <a class="btn pri" href="#test" target="_self" style="font-size:17px">ไปที่แบบทดสอบ</a>
     </div>
   </div></section>
@@ -354,7 +354,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
   <div class="tag">แบบทดสอบหลังเรียน</div>
   <h1 style="font-size:clamp(28px,4.6vw,42px)">แบบทดสอบ เรียนรู้ระบบคัดแยกชิ้นงาน</h1>
   <div id="tIntro">
-    <p>แบบทดสอบครอบคลุมเนื้อหาทั้ง 5 หน่วย อ่านคำชี้แจงก่อนเริ่ม</p>
+    <p>แบบทดสอบครอบคลุมทั้ง 5 ใบงาน อ่านคำชี้แจงก่อนเริ่ม</p>
     <ul class="rules" id="rules"></ul>
     <p class="last" id="tLast"></p>
     <button class="btn pri" id="tStart" style="font-size:17px;min-height:50px;padding:10px 24px">เริ่มทำแบบทดสอบ</button>
@@ -483,20 +483,20 @@ function buildPages(){
     let hn=0;const heads=[];
     const body=blocks.map(b=>{if(b.type==='heading'){hn++;heads.push([hn,b.content]);return block(b,hn)}return block(b)}).join('');
     pages.push(`<div class="page" data-page="k${u.n}" hidden>
-     <header class="unithead band"><div class="wrap"><div class="tag">หน่วยที่ ${u.n} · ใบความรู้</div><h1 style="font-size:clamp(28px,4.6vw,44px)">${esc(u.title)}</h1><p class="lead">${esc(u.desc)}${u.minutes?` · เวลาเรียนโดยประมาณ ${u.minutes} นาที`:''}</p></div></header>
+     <header class="unithead band"><div class="wrap"><div class="tag">ใบงานที่ ${u.n}</div><h1 style="font-size:clamp(28px,4.6vw,44px)">${esc(u.title)}</h1><p class="lead">${esc(u.desc)}${u.minutes?` · เวลาโดยประมาณ ${u.minutes} นาที`:''}</p></div></header>
      ${heads.length?`<nav class="secnav scroll" aria-label="หัวข้อ">${heads.map(([n,t])=>`<button data-go="h${u.n}-${n}">${n} ${esc(t)}</button>`).join('')}</nav>`:''}
-     <section class="band"><div class="wrap">${body||'<div class="callout"><b>กำลังจัดทำ</b> เนื้อหาของหน่วยนี้จะเปิดให้เรียนเร็ว ๆ นี้</div>'}
-     <div class="next" style="margin-top:28px"><a class="btn" href="#home" target="_self">← หน้าแรก</a><a class="btn pri" href="#e${u.n}" target="_self">ทำแบบฝึกหัดหน่วยที่ ${u.n} →</a></div></div></section></div>`);
+     <section class="band"><div class="wrap">${body||'<div class="callout"><b>กำลังจัดทำ</b> เนื้อหาของใบงานนี้จะเปิดเร็ว ๆ นี้</div>'}
+     <div class="next" style="margin-top:28px"><a class="btn" href="#home" target="_self">← หน้าแรก</a><a class="btn pri" href="#e${u.n}" target="_self">แบบฝึกหัดและส่งงาน ใบงานที่ ${u.n} →</a></div></div></section></div>`);
     const ex=P.exercises.filter(q=>q.u===u.n),ws=P.wsq.filter(q=>q.u===u.n);
     const steps=ws.filter(q=>q.type==='step'),qs=ws.filter(q=>q.type!=='step');
     pages.push(`<div class="page" data-page="e${u.n}" hidden><section class="band"><div class="wrap">
-     <div class="tag">หน่วยที่ ${u.n} · แบบฝึกหัดและใบงาน</div><h1 style="font-size:clamp(28px,4.6vw,42px)">${esc(u.title)}</h1>
+     <div class="tag">ใบงานที่ ${u.n} · แบบฝึกหัดและส่งงาน</div><h1 style="font-size:clamp(28px,4.6vw,42px)">${esc(u.title)}</h1>
      ${ex.length?`<h2 style="margin-top:16px">ตอนที่ 1 แบบฝึกหัด</h2><p>ตอบคำถามแล้วดูเฉลยได้ทันที ทำซ้ำได้ไม่จำกัด</p><p class="last" data-last="${u.n}"></p><div data-quiz="${u.n}"></div><div class="score" data-score="${u.n}"></div><button class="btn" data-qreset="${u.n}" style="margin-top:10px">เริ่มทำใหม่</button>`:''}
-     ${ws.length?`<div class="ws"><h2>${ex.length?'ตอนที่ 2 ':''}ใบงานหน่วยที่ ${u.n}</h2>${steps.length?`<h3>ขั้นตอนการปฏิบัติ</h3><ol class="steps">${steps.map(s=>`<li>${md(s.text)}</li>`).join('')}</ol>`:''}
+     ${ws.length?`<div class="ws"><h2>${ex.length?'ตอนที่ 2 ':''}ส่งผลงานใบงานที่ ${u.n}</h2>${steps.length?`<h3>ขั้นตอนการปฏิบัติ</h3><ol class="steps">${steps.map(s=>`<li>${md(s.text)}</li>`).join('')}</ol>`:''}
        ${qs.length?`<form class="form wsq" data-wsform="${u.n}" novalidate><h3>ตอบคำถามและส่งผลงาน</h3>${qs.map((q,i)=>q.type==='image'?`<label>${i+1}. ${md(q.text)}<input type="file" accept="image/*" data-q="${i}" data-text="${esc(q.text)}"><img class="preview" hidden alt="ตัวอย่างรูปที่เลือก"></label>`:`<label>${i+1}. ${md(q.text)}<textarea rows="3" data-q="${i}" data-text="${esc(q.text)}"></textarea></label>`).join('')}
        <button class="btn pri" type="submit">ส่งใบงาน</button><p class="note" data-wsmsg="${u.n}"></p></form>`:''}</div>`:''}
-     ${!ex.length&&!ws.length?'<div class="callout"><b>กำลังจัดทำ</b> แบบฝึกหัดและใบงานของหน่วยนี้จะเปิดเร็ว ๆ นี้</div>':''}
-     <div class="next" style="margin-top:28px"><a class="btn" href="#k${u.n}" target="_self">← ใบความรู้หน่วยที่ ${u.n}</a>${u.n<P.units.length?`<a class="btn pri" href="#k${u.n+1}" target="_self">ไปหน่วยที่ ${u.n+1} →</a>`:'<a class="btn pri" href="#test" target="_self">ไปแบบทดสอบ →</a>'}</div>
+     ${!ex.length&&!ws.length?'<div class="callout"><b>กำลังจัดทำ</b> แบบฝึกหัดของใบงานนี้จะเปิดเร็ว ๆ นี้</div>':''}
+     <div class="next" style="margin-top:28px"><a class="btn" href="#k${u.n}" target="_self">← กลับไปใบงานที่ ${u.n}</a>${u.n<P.units.length?`<a class="btn pri" href="#k${u.n+1}" target="_self">ไปใบงานที่ ${u.n+1} →</a>`:'<a class="btn pri" href="#test" target="_self">ไปแบบทดสอบ →</a>'}</div>
     </div></section></div>`);
   });
   $('dyn').innerHTML=pages.join('');
@@ -509,7 +509,7 @@ function renderHome(){
   $('units').innerHTML=P.units.map(u=>{
     const e=ST&&ST.ex[u.n],w=ST&&ST.ws[u.n];
     return `<div class="unit${u.open?'':' soon'}"><span class="n">${u.n}</span><div><h3>${esc(u.title)}${u.open?'<span class="chip ok">พร้อมเรียน</span>':'<span class="chip wait">กำลังจัดทำ</span>'}</h3><p>${esc(u.desc)}${e?` · แบบฝึกหัด ${e.got}/${e.n}`:''}${w?' · ส่งใบงานแล้ว':''}</p></div>
-    <div class="acts"><a class="btn${u.open?' pri':''}" href="#k${u.n}" target="_self">ใบความรู้</a><a class="btn" href="#e${u.n}" target="_self">แบบฝึกหัด / ใบงาน</a></div></div>`}).join('');
+    <div class="acts"><a class="btn${u.open?' pri':''}" href="#k${u.n}" target="_self">ศึกษาใบงาน</a><a class="btn" href="#e${u.n}" target="_self">แบบฝึกหัด / ส่งงาน</a></div></div>`}).join('');
   const t=ST&&ST.test,s=P.settings;
   $('testFacts').innerHTML=`<span><b>${s.testCount} ข้อ</b>ปรนัย 4 ตัวเลือก</span><span><b>${s.testMinutes} นาที</b>จับเวลา</span><span><b>${s.passPercent}%</b>เกณฑ์ผ่าน</span>`+(t?`<span><b>${t.score}/${t.n}</b>ผลล่าสุดของคุณ</span>`:'');
 }
@@ -517,7 +517,7 @@ function renderHome(){
 /* ================= login ================= */
 function applyUser(){
   if(!user){$('who').hidden=true;$('greet').textContent='';ST=null}
-  else{$('who').hidden=false;$('av').textContent=user.name.charAt(0);$('whoName').textContent=user.name;$('whoId').textContent='เลขประจำตัว '+user.sid;$('greet').textContent='สวัสดี '+user.name.split(' ')[0]+' เลือกหน่วยที่ต้องการเรียนได้เลย'}
+  else{$('who').hidden=false;$('av').textContent=user.name.charAt(0);$('whoName').textContent=user.name;$('whoId').textContent='เลขประจำตัว '+user.sid;$('greet').textContent='สวัสดี '+user.name.split(' ')[0]+' เลือกใบงานที่ต้องการได้เลย'}
   gate();renderHome();showLasts();renderTestIntro();
 }
 function gate(){const show=!user;$('gate').hidden=!show;document.body.classList.toggle('locked',show);if(show)setTimeout(()=>$('inName').focus(),50)}
@@ -540,7 +540,7 @@ function route(scroll=true){
   const t=h[0],n=+h.slice(1);
   document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('cur',a.dataset.nav===(h==='home'||h==='test'?h:t)));
   const sub=$('sub');
-  if((t==='k'||t==='e')&&n){sub.hidden=false;sub.innerHTML=`<span>${t==='k'?'ใบความรู้':'แบบฝึกหัด'} หน่วยที่</span>`+P.units.map(u=>`<a href="#${t}${u.n}" target="_self" class="${u.n===n?'cur':''}">${u.n}</a>`).join('')+`<a class="swap" target="_self" href="#${t==='k'?'e':'k'}${n}">${t==='k'?'ไปแบบฝึกหัดหน่วยนี้ →':'← กลับไปใบความรู้หน่วยนี้'}</a>`}
+  if((t==='k'||t==='e')&&n){sub.hidden=false;sub.innerHTML=`<span>${t==='k'?'ใบงานที่':'แบบฝึกหัด / ส่งงาน ใบงานที่'}</span>`+P.units.map(u=>`<a href="#${t}${u.n}" target="_self" class="${u.n===n?'cur':''}">${u.n}</a>`).join('')+`<a class="swap" target="_self" href="#${t==='k'?'e':'k'}${n}">${t==='k'?'ไปแบบฝึกหัด / ส่งงาน →':'← กลับไปใบงาน'}</a>`}
   else sub.hidden=true;
   document.documentElement.style.setProperty('--toph',$('top').offsetHeight+'px');
   if(h==='home')renderHome();
@@ -576,7 +576,7 @@ $('dyn').addEventListener('click',e=>{
   q.querySelector('.exp').innerHTML=`<b>${ok?'ถูกต้อง':'ยังไม่ถูก'}</b> ${md(x.e)}`;
   st.done++;if(ok)st.got++;
   if(st.done===items.length){
-    document.querySelector(`[data-score="${n}"]`).textContent=`ได้ ${st.got} จาก ${items.length} ข้อ `+(st.got/items.length>=.8?'· เยี่ยมมาก':'· ลองทบทวนใบความรู้หัวข้อที่ตอบผิด แล้วกดเริ่มทำใหม่');
+    document.querySelector(`[data-score="${n}"]`).textContent=`ได้ ${st.got} จาก ${items.length} ข้อ `+(st.got/items.length>=.8?'· เยี่ยมมาก':'· ลองทบทวนใบงานส่วนที่ตอบผิด แล้วกดเริ่มทำใหม่');
     if(user){ST.ex[n]={got:st.got,n:items.length,at:new Date().toISOString()};showLasts();api('submitExercise',user.sid,user.name,n,st.got,items.length).catch(()=>toast('บันทึกคะแนนแบบฝึกหัดไม่สำเร็จ',true))}
   }
 });
@@ -677,7 +677,7 @@ async function submit(auto){
 function showResult(r){
   const s=P.settings;$('tIntro').hidden=true;$('tRun').hidden=true;$('tDone').hidden=false;
   $('tDone').innerHTML=`<div class="result${r.pass?'':' fail'}"><p style="margin:0 0 6px;font-weight:700">${r.auto?'หมดเวลา ระบบส่งคำตอบให้อัตโนมัติ':'ส่งคำตอบเรียบร้อย'} · ${esc(user.name)} (${esc(user.sid)})</p><div class="big">${r.score}/${r.n}</div><p style="margin:8px 0 0">คิดเป็น ${r.pct}% · ${r.pass?'ผ่านเกณฑ์':'ยังไม่ผ่านเกณฑ์'} ${s.passPercent}% · ใช้เวลา ${fmt(r.used*1000)} นาที</p></div>`+
-   (r.detail?'<h2>ทบทวนคำตอบ</h2>'+r.detail.map((x,i)=>`<div class="q"><h3>${i+1}. ${md(x.q)} <span class="note">(หน่วยที่ ${x.u})</span></h3><div class="opts">${x.o.map((o,j)=>`<div class="opt${j===x.a?' right':x.c===j?' wrong':''}"><span class="k">${KEYS[j]}</span><span>${md(o)}${x.c===j?' · คำตอบของคุณ':''}</span></div>`).join('')}</div>${x.c===null?'<p class="note" style="margin:8px 0 0">ไม่ได้ตอบข้อนี้</p>':''}</div>`).join(''):'<p class="note">ครูผู้สอนจะแจ้งเฉลยภายหลัง</p>')+
+   (r.detail?'<h2>ทบทวนคำตอบ</h2>'+r.detail.map((x,i)=>`<div class="q"><h3>${i+1}. ${md(x.q)} <span class="note">(ใบงานที่ ${x.u})</span></h3><div class="opts">${x.o.map((o,j)=>`<div class="opt${j===x.a?' right':x.c===j?' wrong':''}"><span class="k">${KEYS[j]}</span><span>${md(o)}${x.c===j?' · คำตอบของคุณ':''}</span></div>`).join('')}</div>${x.c===null?'<p class="note" style="margin:8px 0 0">ไม่ได้ตอบข้อนี้</p>':''}</div>`).join(''):'<p class="note">ครูผู้สอนจะแจ้งเฉลยภายหลัง</p>')+
    `<div class="next" style="margin-top:20px"><a class="btn" href="#home" target="_self">← หน้าแรก</a>${s.allowRetake?'<button class="btn pri" id="tAgain">ทำแบบทดสอบอีกครั้ง</button>':''}</div>`;
   const ag=$('tAgain');if(ag)ag.addEventListener('click',()=>{$('tDone').hidden=true;$('tIntro').hidden=false;renderTestIntro();scrollTo(0,0)});
   scrollTo(0,0);
