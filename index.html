@@ -268,6 +268,7 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 
 
 /* ---- บังคับธีมสว่าง ---- */
+.vfile{display:block;width:100%;max-height:70vh;border-radius:12px;background:#000;margin:18px 0}
 .homeart svg,.diag svg,.heroart svg{font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
 :root,:root[data-theme=dark]{color-scheme:light}
 
@@ -466,6 +467,7 @@ let P=null,user=store.get('plc-user'),ST=null,run=null,offset=0;
 
 /* ================= content blocks ================= */
 const ytId=s=>{s=String(s||'').trim();if(/^[\w-]{11}$/.test(s))return s;const m=s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:''};
+const vidInfo=s=>{s=String(s||'').trim();if(!s)return null;let m;if(/^[\w-]{11}$/.test(s))return{kind:'yt',id:s};if((m=s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/)))return{kind:'yt',id:m[1]};if((m=s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]{20,})/)))return{kind:'drive',id:m[1]};if(/^[\w-]{25,}$/.test(s))return{kind:'drive',id:s};if(/^https:\/\/.+\.(mp4|webm|m4v)(\?.*)?$/i.test(s))return{kind:'file',src:s};return null};
 const imgSrc=s=>{s=String(s||'').trim();if(/^https:\/\//.test(s)){const m=s.match(/\/d\/([\w-]{20,})/)||s.match(/[?&]id=([\w-]{20,})/);return m?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1600`:s}return /^[\w-]{20,}$/.test(s)?`https://drive.google.com/thumbnail?id=${s}&sz=w1600`:''};
 function diagram(key,cap){
   if(key==='plc-io')return `<div class="diag" role="img" aria-label="${esc(cap)}">${$('d-plc-io').innerHTML}</div>`;
@@ -486,9 +488,12 @@ function block(b,num){
     case 'table':{const r=c.split('\n').filter(s=>s.trim()).map(s=>s.split('|').map(t=>t.trim()));if(!r.length)return'';
       return `${x?`<h3>${esc(x)}</h3>`:''}<div class="scroll"><table class="stack"><thead><tr>${r[0].map(t=>`<th>${md(t)}</th>`).join('')}</tr></thead><tbody>${r.slice(1).map(row=>`<tr>${r[0].map((_,i)=>`<td>${md(row[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
     case 'image':{const src=imgSrc(c);return src?`<figure><img src="${esc(src)}" alt="${esc(x)}" loading="lazy">${x?`<figcaption>${esc(x)}</figcaption>`:''}</figure>`:`<div class="photo blk">${esc(x||'รูปภาพ')}<br>(ครูเพิ่มรูปได้จากหน้าหลังบ้าน)</div>`}
-    case 'video':{const id=ytId(c);const play='<svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg>';
-      return id?`${x?`<h3 style="margin-top:18px">${esc(x)}</h3>`:''}<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(x||'วิดีโอ')}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
-        :`<div class="vid wait"><span class="play">${play}</span><span><b>${esc(x||'คลิปวิดีโอ')}</b><small>คลิปกำลังจัดทำ</small></span></div>`}
+    case 'video':{const v=vidInfo(c);const play='<svg width="24" height="24" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z" fill="#fff"/></svg>';
+      const head=x?`<h3 style="margin-top:18px">${esc(x)}</h3>`:'';
+      if(v&&v.kind==='yt')return `${head}<div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}" title="${esc(x||'วิดีโอ')}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+      if(v&&v.kind==='drive')return `${head}<div class="vframe"><iframe src="https://drive.google.com/file/d/${v.id}/preview" title="${esc(x||'วิดีโอ')}" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div><p class="note" style="margin-top:6px">ถ้าวิดีโอยังไม่เล่น <a href="https://drive.google.com/file/d/${v.id}/view" target="_blank" rel="noopener">เปิดดูใน Google Drive</a></p>`;
+      if(v&&v.kind==='file')return `${head}<video class="vfile" src="${esc(v.src)}" controls preload="metadata" playsinline></video>`;
+      return `<div class="vid wait"><span class="play">${play}</span><span><b>${esc(x||'คลิปวิดีโอ')}</b><small>คลิปกำลังจัดทำ</small></span></div>`}
     case 'diagram':return diagram(c.trim(),x);
   }
   return '';
